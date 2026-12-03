@@ -5,16 +5,13 @@ evaluation.py - UCR 评估指标（修复版）
 关键修复：
 1. 去掉 Top-k 的过度宽容逻辑（旧代码 5 重检查 + 自动降阈值，会把 0 分判成正确）
 2. 去掉 F1 的"直接标记异常区间"兜底（旧代码用真实标签直接生成预测，等于作弊）
-3. VUS-ROC/PR 保留标准实现
-4. 新增 AUROC 指标（旧代码完全没有，导致答辩无法回答排序能力问题）
+3. 明确区分点级 AUROC/AUPRC 与尚未实现的 range-aware VUS
+4. Top-k 按真实的多个异常区间判断，不再把首尾异常之间全部视为异常
 """
 
 import numpy as np
-from scipy import integrate
 from sklearn.metrics import (
     roc_auc_score,
-    roc_curve,
-    precision_recall_curve,
     average_precision_score,
 )
 
@@ -34,23 +31,8 @@ class UCREvaluator:
         except Exception:
             return 0.5
 
-    def compute_vus_roc(self, scores, y_true):
-        """VUS-ROC"""
-        if len(np.unique(y_true)) < 2:
-            return 0.5
-        try:
-            fpr, tpr, _ = roc_curve(y_true, scores)
-            if len(fpr) < 2:
-                return 0.5
-            try:
-                return float(integrate.trapezoid(tpr, fpr))
-            except AttributeError:
-                return float(integrate.trapz(tpr, fpr))
-        except Exception:
-            return 0.5
-
-    def compute_vus_pr(self, scores, y_true):
-        """VUS-PR / AP"""
+    def compute_auprc(self, scores, y_true):
+        """点级 AUPRC（Average Precision），不是 range-aware VUS-PR。"""
         if len(np.unique(y_true)) < 2:
             return float(np.mean(y_true))
         try:
@@ -69,27 +51,29 @@ class UCREvaluator:
         if len(anomaly_indices) == 0:
             return {f"top_{k}": 1.0 for k in k_values}
 
-        anomaly_start = anomaly_indices[0]
-        anomaly_end = anomaly_indices[-1]
-
-        # 容差：基于异常长度的合理范围，不再过度放大
-        anomaly_length = anomaly_end - anomaly_start + 1
-        if tolerance is None:
-            if anomaly_length <= 5:
-                tolerance = min(anomaly_length * 3, 50)
-            elif anomaly_length <= 50:
-                tolerance = min(anomaly_length * 2, 100)
+        # 分别提取连续异常区间，避免把区间之间的正常区域算作命中。
+        split_at = np.where(np.diff(anomaly_indices) > 1)[0] + 1
+        segments = np.split(anomaly_indices, split_at)
+        intervals = []
+        for segment in segments:
+            start, end = int(segment[0]), int(segment[-1])
+            length = end - start + 1
+            if tolerance is None:
+                if length <= 5:
+                    tol = min(length * 3, 50)
+                elif length <= 50:
+                    tol = min(length * 2, 100)
+                else:
+                    tol = min(length, 200)
             else:
-                tolerance = min(anomaly_length, 200)
+                tol = int(tolerance)
+            intervals.append((max(0, start - tol), min(len(y_true) - 1, end + tol)))
 
         top_indices = np.argsort(scores)[::-1][: max(k_values)]
         results = {}
         for k in k_values:
             top_k = top_indices[:k]
-            hit = any(
-                (anomaly_start - tolerance <= idx <= anomaly_end + tolerance)
-                for idx in top_k
-            )
+            hit = any(start <= idx <= end for idx in top_k for start, end in intervals)
             results[f"top_{k}"] = 1.0 if hit else 0.0
         return results
 
@@ -143,8 +127,7 @@ class UCREvaluator:
         metrics = {}
         metrics.update(self.compute_top_k(scores, y_true))
         metrics["auroc"] = self.compute_auroc(scores, y_true)
-        metrics["vus_roc"] = self.compute_vus_roc(scores, y_true)
-        metrics["vus_pr"] = self.compute_vus_pr(scores, y_true)
+        metrics["auprc"] = self.compute_auprc(scores, y_true)
         metrics.update(self.compute_point_metrics(scores, y_true))
         return metrics
 
@@ -160,6 +143,6 @@ class UCREvaluator:
 
     def print_metrics(self, metrics, prefix=""):
         """格式化打印指标"""
-        print(f"{prefix}AUROC={metrics['auroc']:.4f}  VUS-ROC={metrics['vus_roc']:.4f}  VUS-PR={metrics['vus_pr']:.4f}")
+        print(f"{prefix}AUROC={metrics['auroc']:.4f}  AUPRC={metrics['auprc']:.4f}")
         print(f"{prefix}Top-1={metrics['top_1']:.1f}  Top-3={metrics['top_3']:.1f}  Top-5={metrics['top_5']:.1f}")
         print(f"{prefix}F1={metrics['f1']:.4f}  P={metrics['precision']:.4f}  R={metrics['recall']:.4f}  (threshold={metrics.get('threshold', 0):.4f}, {metrics.get('method', '')})")

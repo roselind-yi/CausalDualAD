@@ -173,10 +173,11 @@ class MultiScalePrototypeMatchingPath(nn.Module):
     输入 (..., n_features) → 输出同形状，每个通道独立打分。
     """
 
-    def __init__(self, n_features, scales=(1, 2, 4), prototypes_per_scale=8):
+    def __init__(self, n_features, scales=(1, 2, 4), prototypes_per_scale=8, temporal_scales=False):
         super().__init__()
         self.n_features = n_features
         self.scales = scales
+        self.temporal_scales = temporal_scales
         self.prototypes_per_scale = prototypes_per_scale
 
         # 每个通道一套原型，初始在 [0,1] 区间随机（重构误差经Tanh 后大致落在此范围）
@@ -202,12 +203,22 @@ class MultiScalePrototypeMatchingPath(nn.Module):
 
         total_score = torch.zeros_like(x_flat)
         for i, scale in enumerate(self.scales):
+            values = x_flat
+            if self.temporal_scales:
+                if x.ndim != 3:
+                    raise ValueError('Temporal prototypes require (B,W,C) input')
+                pooled = F.avg_pool1d(
+                    x.transpose(1, 2), kernel_size=scale, stride=scale,
+                    ceil_mode=True, count_include_pad=False,
+                )
+                restored = pooled.repeat_interleave(scale, dim=2)[..., :x.shape[1]]
+                values = restored.transpose(1, 2).reshape(-1, self.n_features)
             # prototypes: (C, P) -> (1, C, P)，与 (N, C, 1) 广播
             protos = self.prototypes[f"scale_{scale}"].unsqueeze(0)  # (1, C, P)
             # (N, C, 1) - (1, C, P) -> (N, C, P)
             # 第2 维是 C（逐通道），第 3 维是 P（原型）
             # 距离定义：通道 c 的值到该通道 P 个原型的 L1 距离
-            diff = (x_flat.unsqueeze(-1) - protos).abs()   # (N, C, P)
+            diff = (values.unsqueeze(-1) - protos).abs()   # (N, C, P)
             # 先在 P 维取 min → 每通道一个最近原型距离 → (N, C)
             min_dist = diff.min(dim=2)[0]
             total_score = total_score + min_dist * normalized_weights[i]
@@ -288,7 +299,10 @@ class DualPathModel(nn.Module):
             output_dim=self.n_features,
         )
         self.prototype_path = MultiScalePrototypeMatchingPath(
-            n_features=self.n_features, scales=(1, 2, 4), prototypes_per_scale=8
+            n_features=self.n_features,
+            scales=tuple(mp.get('prototype_scales', (1, 2, 4))),
+            prototypes_per_scale=mp.get('prototypes_per_scale', 8),
+            temporal_scales=mp.get('temporal_prototypes', False),
         )
         self.uncertainty_estimation = UncertaintyEstimation(
             input_dim=self.hidden_dim + 2

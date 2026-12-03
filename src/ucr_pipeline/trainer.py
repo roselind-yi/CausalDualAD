@@ -45,6 +45,8 @@ class UCRTrainer:
         patience=15,
         window_size=100,
         val_data=None,
+        max_train_windows=None,
+        max_val_windows=None,
     ):
         """
         训练模型
@@ -60,12 +62,14 @@ class UCRTrainer:
         train_loader = create_dataloader(
             train_data, window_size=window_size, batch_size=batch_size, shuffle=True
         )
+        train_loader = self._limit_windows(train_loader, max_train_windows, True)
 
         val_loader = None
         if val_data is not None:
             val_loader = create_dataloader(
                 val_data, window_size=window_size, batch_size=batch_size, shuffle=False
             )
+            val_loader = self._limit_windows(val_loader, max_val_windows, False)
 
         optimizer = optim.AdamW(
             self.model.parameters(), lr=learning_rate, weight_decay=1e-5
@@ -154,6 +158,19 @@ class UCRTrainer:
         print("[训练] 完成")
         return train_losses, val_losses
 
+    @staticmethod
+    def _limit_windows(loader, limit, shuffle):
+        """Sample intact windows across the whole split, never concatenate points."""
+        if limit is None or len(loader.dataset) <= limit:
+            return loader
+        if limit < 2:
+            raise ValueError('Window limit must be at least two')
+        indices = np.linspace(0, len(loader.dataset) - 1, limit, dtype=np.int64)
+        return torch.utils.data.DataLoader(
+            torch.utils.data.Subset(loader.dataset, indices.tolist()),
+            batch_size=loader.batch_size, shuffle=shuffle,
+        )
+
     # ------------------------------------------------------------------ #
     #  评估损失（内部用）
     # ------------------------------------------------------------------ #
@@ -194,7 +211,7 @@ class UCRTrainer:
         重要（2026-10-13 修复）：
             旧实现固定用 mean 池化 + center 分配，导致两个缺陷：
             1)稀疏异常被稀释 —— 窗口 64 点里只有 5 个异常点时，
-               该点分数被 59 个正常点稀释到 0.078 倍；VUS-PR/F1 严重受影响
+               该点分数被 59 个正常点稀释到 0.078 倍；AUPRC/F1 严重受影响
             2) 首尾各W//3 个点永远得不到分数（靠边界值填充，分数是编造的）
             现改为 max 池化 + full 分配，两者都可通过参数切回旧行为做消融。
         """

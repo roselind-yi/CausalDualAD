@@ -287,18 +287,18 @@ def main():
         print(f"\n{'='*70}")
         print(f"  多变量汇总 ({len(results)} 个数据集, 耗时 {elapsed:.0f}s)")
         print(f"{'='*70}")
-        keys = ["auroc", "vus_roc", "vus_pr", "top_1", "f1", "precision", "recall"]
-        print(f"\n  {'数据集':<10}| {'C':>4} | {'AUROC':>7} | {'VUS-ROC':>7} | {'VUS-PR':>7} | {'Top-1':>5} | {'F1':>7}")
-        print(f"  {'-'*10}-+-{'-'*4}-+-{'-'*7}-+-{'-'*7}-+-{'-'*7}-+-{'-'*5}-+-{'-'*7}")
+        keys = ["auroc", "auprc", "top_1", "f1", "precision", "recall"]
+        print(f"\n  {'数据集':<10}| {'C':>4} | {'AUROC':>7} | {'AUPRC':>7} | {'Top-1':>5} | {'F1':>7}")
+        print(f"  {'-'*10}-+-{'-'*4}-+-{'-'*7}-+-{'-'*7}-+-{'-'*5}-+-{'-'*7}")
         for name, r in results.items():
             m = r["metrics"]
             print(f"  {name:<10}| {r['n_features']:>4} | {m.get('auroc',0):>7.4f} | "
-                  f"{m.get('vus_roc',0):>7.4f} | {m.get('vus_pr',0):>7.4f} | "
+                  f"{m.get('auprc',0):>7.4f} | "
                   f"{m.get('top_1',0):>5.1f} | {m.get('f1',0):>7.4f}")
         avg = {k: float(np.mean([r["metrics"].get(k, 0) for r in results.values()])) for k in keys}
-        print(f"  {'-'*10}-+-{'-'*4}-+-{'-'*7}-+-{'-'*7}-+-{'-'*7}-+-{'-'*5}-+-{'-'*7}")
-        print(f"  {'AVG':<10}| {'':>4} | {avg['auroc']:>7.4f} | {avg['vus_roc']:>7.4f} | "
-              f"{avg['vus_pr']:>7.4f} | {avg['top_1']:>5.1f} | {avg['f1']:>7.4f}")
+        print(f"  {'-'*10}-+-{'-'*4}-+-{'-'*7}-+-{'-'*7}-+-{'-'*5}-+-{'-'*7}")
+        print(f"  {'AVG':<10}| {'':>4} | {avg['auroc']:>7.4f} | {avg['auprc']:>7.4f} | "
+              f"{avg['top_1']:>5.1f} | {avg['f1']:>7.4f}")
 
         if args.save_dir:
             os.makedirs(args.save_dir, exist_ok=True)

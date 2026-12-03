@@ -5,7 +5,7 @@ baseline_simad.py - SimAD 基线对比框架
 功能：
 1. 在相同 UCR 数据上运行 SimAD 基线模型
 2. 收集 SimAD 的异常检测结果
-3. 用相同评估指标（AUROC/F1/VUS-ROC）评估 SimAD
+3. 用相同评估指标（AUROC/AUPRC/oracle F1）评估 SimAD
 4. 与本模型的结果做对比表
 
 用法（烟雾测试）:
@@ -438,7 +438,7 @@ def run_simad_baseline(
     }
     print(f"  SimAD 结果: AUROC={metrics.get('auroc', 0):.4f}, "
           f"F1={metrics.get('f1', 0):.4f}, "
-          f"VUS-ROC={metrics.get('vus_roc', 0):.4f}")
+          f"AUPRC={metrics.get('auprc', 0):.4f}")
 
     return result
 
@@ -486,7 +486,7 @@ def run_comparison(
     our_result = {"model": "DualPathAD", "metrics": our_metrics}
     print(f"  DualPathAD 结果: AUROC={our_metrics.get('auroc', 0):.4f}, "
           f"F1={our_metrics.get('f1', 0):.4f}, "
-          f"VUS-ROC={our_metrics.get('vus_roc', 0):.4f}")
+          f"AUPRC={our_metrics.get('auprc', 0):.4f}")
 
     # --- SimAD ---
     simad_result = run_simad_baseline(
@@ -498,12 +498,12 @@ def run_comparison(
     print(f"\n{'='*70}")
     print(f"模型对比表")
     print(f"{'='*70}")
-    print(f"{'模型':<15} {'AUROC':>8} {'F1':>8} {'VUS-ROC':>8} {'Precision':>10} {'Recall':>8}")
+    print(f"{'模型':<15} {'AUROC':>8} {'F1':>8} {'AUPRC':>8} {'Precision':>10} {'Recall':>8}")
     print(f"{'-'*70}")
     for r in [our_result, simad_result]:
         m = r["metrics"]
         print(f"{r['model']:<15} {m.get('auroc', 0):>8.4f} {m.get('f1', 0):>8.4f} "
-              f"{m.get('vus_roc', 0):>8.4f} {m.get('precision', 0):>10.4f} "
+              f"{m.get('auprc', 0):>8.4f} {m.get('precision', 0):>10.4f} "
               f"{m.get('recall', 0):>8.4f}")
     print(f"{'='*70}")
 

@@ -175,17 +175,17 @@ def run_batch(config, device=None, save_dir=None):
         ) if False else (None, None)  # 不做跨数据集平均分数
 
         # 简单平均
-        keys = ["auroc", "vus_roc", "vus_pr", "top_1", "top_3", "top_5", "f1", "precision", "recall"]
-        print(f"\n  {'ID':>4} | {'AUROC':>7} | {'VUS-ROC':>7} | {'VUS-PR':>7} | {'Top-1':>5} | {'F1':>7} | {'P':>7} | {'R':>7}")
-        print(f"  {'-'*4}-+-{'-'*7}-+-{'-'*7}-+-{'-'*7}-+-{'-'*5}-+-{'-'*7}-+-{'-'*7}-+-{'-'*7}")
+        keys = ["auroc", "auprc", "top_1", "top_3", "top_5", "f1", "precision", "recall"]
+        print(f"\n  {'ID':>4} | {'AUROC':>7} | {'AUPRC':>7} | {'Top-1':>5} | {'F1':>7} | {'P':>7} | {'R':>7}")
+        print(f"  {'-'*4}-+-{'-'*7}-+-{'-'*7}-+-{'-'*5}-+-{'-'*7}-+-{'-'*7}-+-{'-'*7}")
 
         for ds_id, m in all_results.items():
-            print(f"  {ds_id:>4} | {m.get('auroc',0):>7.4f} | {m.get('vus_roc',0):>7.4f} | {m.get('vus_pr',0):>7.4f} | {m.get('top_1',0):>5.1f} | {m.get('f1',0):>7.4f} | {m.get('precision',0):>7.4f} | {m.get('recall',0):>7.4f}")
+            print(f"  {ds_id:>4} | {m.get('auroc',0):>7.4f} | {m.get('auprc',0):>7.4f} | {m.get('top_1',0):>5.1f} | {m.get('f1',0):>7.4f} | {m.get('precision',0):>7.4f} | {m.get('recall',0):>7.4f}")
 
         # 平均
-        print(f"  {'-'*4}-+-{'-'*7}-+-{'-'*7}-+-{'-'*7}-+-{'-'*5}-+-{'-'*7}-+-{'-'*7}-+-{'-'*7}")
+        print(f"  {'-'*4}-+-{'-'*7}-+-{'-'*7}-+-{'-'*5}-+-{'-'*7}-+-{'-'*7}-+-{'-'*7}")
         avgs = {k: np.mean([m.get(k, 0) for m in all_results.values()]) for k in keys}
-        print(f"  {'AVG':>4} | {avgs['auroc']:>7.4f} | {avgs['vus_roc']:>7.4f} | {avgs['vus_pr']:>7.4f} | {avgs['top_1']:>5.1f} | {avgs['f1']:>7.4f} | {avgs['precision']:>7.4f} | {avgs['recall']:>7.4f}")
+        print(f"  {'AVG':>4} | {avgs['auroc']:>7.4f} | {avgs['auprc']:>7.4f} | {avgs['top_1']:>5.1f} | {avgs['f1']:>7.4f} | {avgs['precision']:>7.4f} | {avgs['recall']:>7.4f}")
 
         if save_dir:
             summary_path = os.path.join(save_dir, "batch_summary.json")

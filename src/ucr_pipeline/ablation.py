@@ -104,6 +104,8 @@ class AblationDualPathModel(DualPathModel):
         self.disable_prototype = mp.get("disable_prototype", False)
         self.disable_uncertainty_loss = mp.get("disable_uncertainty_loss", False)
         super().__init__(config)
+        if mp.get('decoder_activation', 'tanh') == 'linear':
+            self.reconstruction_path.decoder[-1] = torch.nn.Identity()
 
     def forward(self, x):
         batch_size, seq_len, features = x.shape
@@ -113,7 +115,10 @@ class AblationDualPathModel(DualPathModel):
             # 无 FFT：用原始时间序列做"频域替代"
             # 把原始窗口在时间维平均，复制成"伪频域特征"
             avg_feature = x.mean(dim=1, keepdim=True)  # (batch, 1, features)
-            freq_feature = avg_feature.expand(-1, seq_len, -1)
+            # 保持与主模型相同的频域特征维度，避免消融改变卷积输入维度。
+            freq_feature = avg_feature.mean(dim=2, keepdim=True).expand(
+                -1, seq_len, self.freq_feature_dim
+            )
             time_feature = x
         else:
             time_feature, freq_feature = self.preprocessing(x)
@@ -130,14 +135,23 @@ class AblationDualPathModel(DualPathModel):
             recon_error = torch.zeros(batch_size, seq_len, device=x.device)
         else:
             recon = self.reconstruction_path(local_feature)
-            recon_error = torch.mean(torch.abs(x - recon), dim=2)
+            recon_error = self._aggregate(torch.abs(x - recon))
 
         # --- 原型匹配路径 ---
+        # 与 DualPathModel 保持一致：原型作用于逐通道重构误差，
+        # 而不是 hidden_dim 通道的全局表示。旧实现把 global_feature
+        # 直接传入 prototype_path，在多变量输入下会触发 reshape 维度错误。
         if self.disable_prototype:
-            # 禁用原型：用零值替代
-            prototype_score = torch.zeros(batch_size, seq_len, device=x.device)
+            prototype_score_mv = torch.zeros(
+                batch_size, seq_len, features, device=x.device
+            )
         else:
-            prototype_score = self.prototype_path(global_feature)
+            prototype_score_mv = self.prototype_path(torch.abs(x - recon))
+
+        if features == 1:
+            prototype_score = prototype_score_mv.squeeze(2)
+        else:
+            prototype_score = self._aggregate(prototype_score_mv)
 
         # --- 不确定性融合 ---
         uncertainty_input = torch.cat(
@@ -146,7 +160,10 @@ class AblationDualPathModel(DualPathModel):
         )
         uncertainty = self.uncertainty_estimation(uncertainty_input)
 
-        if self.use_fixed_weights:
+        if self.disable_prototype:
+            weight_recon = torch.ones_like(recon_error)
+            weight_prototype = torch.zeros_like(prototype_score)
+        elif self.use_fixed_weights:
             weight_recon = torch.ones_like(recon_error) * self.fixed_recon_weight
             weight_prototype = torch.ones_like(prototype_score) * self.fixed_proto_weight
         else:
@@ -159,21 +176,37 @@ class AblationDualPathModel(DualPathModel):
             weight_prototype = exp_proto / denom
 
         fused_score = weight_recon * recon_error + weight_prototype * prototype_score
+        calibration = self.config['model_params'].get('score_calibration')
+        if calibration is not None:
+            rec = (recon_error - calibration['recon']['median']) / calibration['recon']['scale']
+            proto = (prototype_score - calibration['proto']['median']) / calibration['proto']['scale']
+            fused_score = rec if self.disable_prototype else 0.5 * (rec + proto)
 
         return {
             "reconstruction": recon,
             "recon_error": recon_error,
             "prototype_score": prototype_score,
+            "prototype_score_mv": prototype_score_mv,
             "uncertainty": uncertainty,
             "weights": {"recon": weight_recon, "prototype": weight_prototype},
             "fused_score": fused_score,
         }
 
+    def _aggregate(self, scores_mv):
+        """将逐通道分数聚合到时间点，和主模型使用相同语义。"""
+        aggregate = self.config["model_params"].get("aggregate", "max")
+        if aggregate == "max":
+            return scores_mv.max(dim=2)[0]
+        if aggregate == "mean":
+            return scores_mv.mean(dim=2)
+        k = min(self.config["model_params"].get("aggregate_topk", 3), scores_mv.size(2))
+        return scores_mv.topk(k, dim=2).values.mean(dim=2)
+
     def compute_loss(self, output, x):
         recon_loss = F.mse_loss(output["reconstruction"], x) if not self.disable_time_recon else torch.tensor(0.0, device=x.device)
-        match_loss = output["prototype_score"].mean() if not self.disable_prototype else torch.tensor(0.0, device=x.device)
+        match_loss = output["prototype_score_mv"].mean() if not self.disable_prototype else torch.tensor(0.0, device=x.device)
 
-        if self.disable_uncertainty_loss:
+        if self.disable_uncertainty_loss or self.disable_prototype:
             uncertainty_loss = torch.tensor(0.0, device=x.device)
         else:
             recon_unc = output["uncertainty"][:, :, 0]
@@ -270,7 +303,7 @@ def run_ablation_experiment(
     }
     print(f"  结果: AUROC={metrics.get('auroc', 0):.4f}, "
           f"F1={metrics.get('f1', 0):.4f}, "
-          f"VUS-ROC={metrics.get('vus_roc', 0):.4f}")
+          f"AUPRC={metrics.get('auprc', 0):.4f}")
 
     return result
 
@@ -308,12 +341,12 @@ def generate_ablation_table(results):
     print(f"\n{'='*70}")
     print(f"消融实验对比表")
     print(f"{'='*70}")
-    print(f"{'配置':<15} {'AUROC':>8} {'F1':>8} {'VUS-ROC':>8} {'描述'}")
+    print(f"{'配置':<15} {'AUROC':>8} {'F1':>8} {'AUPRC':>8} {'描述'}")
     print(f"{'-'*70}")
     for r in results:
         m = r["metrics"]
         print(f"{r['ablation']:<15} {m.get('auroc', 0):>8.4f} {m.get('f1', 0):>8.4f} "
-              f"{m.get('vus_roc', 0):>8.4f} {r['description']}")
+              f"{m.get('auprc', 0):>8.4f} {r['description']}")
     print(f"{'='*70}")
 
     return results
