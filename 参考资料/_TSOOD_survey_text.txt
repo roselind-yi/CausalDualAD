@@ -1,0 +1,2517 @@
+Out-of-Distribution Generalization in Time Series: A Survey
+Xin Wua, Fei Tenga,b,∗, Xingwang Lia, Ji Zhanga, Qiang Duanc and Tianrui Lia
+aSchool of Computing and Artificial Intelligence, Southwest Jiaotong University, Chengdu, 695013, China
+bEngineering Research Center of Sustainable Urban Intelligent Transportation, Ministry of Education, Chengdu, 611756, China
+cInformation Sciences and Technology Department, the Pennsylvania State University, Abington, 19001, PA, USA
+ARTICLE INFO
+Keywords:
+Time series
+Out-of-distribution Generalization
+Data mining
+Deep learning
+ABSTRACT
+Timeseriesfrequentlymanifestdistributionshifts,diverselatentfeatures,andnon-stationarylearning
+dynamics, particularly in open and evolving environments. These characteristics pose significant
+challengesforout-of-distribution(OOD)generalization.Whilesubstantialprogresshasbeenmade,a
+systematic synthesis of advancements remains lacking. To address this gap, we present the compre-
+hensivereviewofOODgeneralizationmethodologiesfortimeseries,organizedtodelineatethefield’s
+evolutionary trajectory and contemporary research landscape. We organize our analysis across three
+foundational dimensions: data distribution, representation learning, and OOD evaluation. For each
+dimension,wepresentseveralpopularalgorithmsindetail.Furthermore,wehighlightkeyapplication
+scenarios,emphasizingtheirreal-worldimpact.Finally,weidentifypersistentchallengesandpropose
+futureresearchdirections.AdetailedsummaryofthemethodsreviewedforthegeneralizationofOOD
+in time series can be accessed athttps://tsood-generalization.com.
+1. Introduction
+Time series data, sequences of data points ordered
+chronologically, constitute the cornerstone of numerous
+real-world applications, spanning domains such as financial
+analysis [38, 73], autonomous driving [26, 56], healthcare
+[157, 89, 31, 116, 152, 21], and industrial fault diagnosis
+[168, 85, 105]. The success of traditional machine learning
+modelsisoftenpredicatedontheassumptionofindependent
+andidenticallydistributed(IID)data,whichpositsthattrain-
+ing and test data are drawn from the same static probability
+distribution [142, 37]. This fundamental premise, however,
+isfundamentallychallengedinthetimeseriesdomain.Time
+series are intrinsically characterized by temporal depen-
+dency, where the sequence of data points is paramount, and
+non-stationarity, where statistical properties like mean and
+variance evolve over time. These characteristics violate the
+IID assumption, meaning that models trained on histori-
+cal data are prone to significant performance degradation
+when deployed on future data from a shifted distribution.
+Consequently,enablingmodelstogeneralizetosuchout-of-
+distribution (OOD) data has emerged as a critical scientific
+problem [78, 147, 178].
+Out-of-distribution generalization in time series (TS-
+OOG)presentsuniquecomplexitiescomparedtomodalities
+like images or text, primarily because its distribution shifts
+are intrinsically tied to the temporal dimension [2, 69, 93].
+These shifts, driven by underlying temporal dynamics such
+as seasonality, long-term trends, systemic aging, or abrupt
+external shocks (e.g., policy changes, equipment failures)
+[59], statistically manifest in two core ways. Fig. 1 visually
+illustrates how temporal dynamics lead to these distinct
+statistical shifts. The first type is covariate shift, where the
+∗Corresponding author.
+fteng@swjtu.edu.cn(F. Teng)
+ORCID(s):00009-0008-2292-4534(X. Wu);0000-0001-9535-7245(F.
+Teng);0009-0007-9650-130X(X. Li);0000-0001-6949-3673(J. Zhang);
+0000-0001-7832-1937(Q. Duan);0000-0001-7780-104X(T. Li)
+distribution of input features,ℙ(𝑋), changes over time, but
+the relationship between features and the target variable,
+ℙ(𝑌|𝑋), remains stable [110, 121]. The second, and often
+more challenging type, is concept drift. Here, the funda-
+mental mapping between inputs and outputs,ℙ(𝑌|𝑋), itself
+changes [12, 162, 128, 54, 123]. For instance, a model
+trained to recognize a young athlete’s gait patterns might
+fail when applied to an elderly person [152]. This occurs
+because the underlying concept, specifically the relation-
+ship between sensor readings and gait, has fundamentally
+changed. Accurately identifying and adapting to these two
+forms of statistical distribution shift, both rooted in the
+evolving nature of time series data, is the central pursuit of
+TS-OOG research.
+To address the challenges of distribution shifts in time
+series,thetechnicallandscapeofTS-OOGspansaspectrum
+from static to dynamic generalization approaches. Static
+generalization represents one end, aiming to train a fixed
+model during the training phase that remains effective un-
+der limited distribution shifts encountered during testing,
+without needing further adaptation. This passive robustness
+is often pursued through techniques like invariant repre-
+sentation learning, where models such as FOIL [81] uti-
+lize invariant risk minimization (IRM) [124] to identify
+stable patterns, and decoupling-based methods, exemplified
+by SCNN, which decompose time series into components
+presumed to have differing stability. In contrast, adaptive
+mechanisms tackle more dynamic environments by equip-
+pingmodels,likeSOLID[11],withthecapabilitytoactively
+adjust to ongoing temporal and concept drifts in real-time
+during deployment, rather than relying solely on the initial
+training.Adistinctparadigminvolveslargetimeseriesmod-
+els (LTSMs), like TimeGPT-1 [47]. These leverage knowl-
+edge learned from massive, diverse datasets through large-
+scalepre-training,aimingtogeneralizetoentirelynewtasks
+or significant distribution shifts, often without task-specific
+fine-tuning.
+X. Wu et al.:Preprint submitted to ElsevierPage 1 of 21
+arXiv:2503.13868v3  [cs.LG]  27 Oct 2025
+Out-of-Distribution Generalization in Time Series: A Survey
+Scenarios
+Social Media
+Energy
+Traffic
+1
+3
+2
+1
+2
+ 3
+1
+2
+Speed limit 
+3
+Smart meterVoltage upgrade
+Server upgrade
+Summer Winter
+Algorithm
+Signal reversal
+1 2 3
+1 2 3
+1 2 3
+changesℙ(X)
+changesℙ(X) changesℙ(Y|X)
+changesℙ(Y|X)
+changesℙ(Y|X)
+changesℙ(X)
+Figure 1:Examples illustrating how real-world temporal dynamics drive distribution shifts in TS-OOG. The first two columns
+showcovariate shift, where the input feature distribution (ℙ(𝑋)) changes due to underlying dynamics like gradual temporal drifts
+(e.g., user growth) or abrupt events (e.g., server upgrade). The third column depictsconcept drift, a more fundamental change
+where the input-output relationship (ℙ(𝑌|𝑋)) itself is altered (e.g., by an algorithm change affecting user engagement). In the
+social media example, both user growth (temporal drift) and server upgrade (event) cause covariate shifts affecting the input
+data distribution. Subsequently, the algorithm change induces concept drift by fundamentally altering the relationship between
+content and engagement. Blue-shaded areas represent historical data; green areas show subsequent OOD data. This highlights
+that TS-OOG problems stem from temporal dynamics altering either the data’s characteristics (ℙ(𝑋)) or its underlying generative
+rules (ℙ(𝑌|𝑋)).
+To navigate the growing complexity and importance
+of this field, this paper presents the comprehensive survey
+on TS-OOG, with a particular focus on data distributions,
+representation learning, and future research directions. To
+delineate the field’s evolutionary trajectory, we organize
+representative TS-OOG methods in chronological order, as
+illustratedinFig.2.Giventhatresearchmethodologieshave
+undergone continuous and rapid diversification since 2020,
+this chronological approach is essential for clearly tracing
+the field’s development. By offering a structured synthesis
+ofthisdynamiclandscape,ourgoalistoprovideresearchers
+with a clear roadmap of existing solutions, identify open
+challenges, and inspire further innovation in this critical
+area.
+Related Surveys.Our survey differs significantly from
+the existing literature in scope and technical focus. While
+several excellent surveys on OOD generalization exist, they
+do not specifically address the nuances of time series data.
+For instance, Liu et al. [82] provide a broad overview of
+OOD generalization, emphasizing causal mechanisms and
+stable architectures for general data modalities. Concur-
+rently, Li et al. [74] focus on OOD challenges in graph-
+structured data, employing geometric learning paradigms.
+Morerecently,Yangetal.[159]exploredtheOODproblem
+within the context of large-scale language models. In con-
+trast,ourworkpresentsthesystematicframeworkdedicated
+entirely to TS-OOG, a domain that poses a unique con-
+fluence of challenges, including non-stationarity, complex
+temporal dynamics, and time-varying feature interactions.
+By focusing exclusively on time series, we provide a more
+granularanddomain-specificanalysisthanwhatiscurrently
+available.
+Our Contributions.This paper aims to fill the afore-
+mentioned void by providing the first comprehensive and
+systematic review of TS-OOG. Our primary contributions
+are as follows:
+•We propose an innovative classification framework
+that organizes existing TS-OOG research along three
+X. Wu et al.:Preprint submitted to ElsevierPage 2 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+Before 2020
+In-N-Out
+Xieet al.
+(ICLR 2021)
+Meta-Learning
+Oreshkinet al.
+(AAAI 2021)
+2021
+2022
+CTSDG
+Hu et al.
+(ICRA 2022)
+RevIN
+Kim et al.
+(ICLR 2022)
+CauSTG
+Zhou et al.
+(KDD 2023)
+CloudOps
+Woo et al.
+(ArXiv2023)
+Diversify
+Lu et al.
+(ICLR 2023)
+DIVERSIFY
+Lu et al.
+(TPAMI 2024)
+DoubleAdapt
+Zhao et al.
+(KDD 2023)
+ETSC
+Meng et al.
+(ISCI 2023)
+EvoS
+Mattia et al.
+(NeurIPS2023)
+FAD
+Zhang et al.
+(ICCV 2023)
+ForecastPFN
+Dooley et al.
+(NeurIPS2023)
+GPT4TS
+Zhou et al.
+(NeurIPS2023)
+MaSDEs
+Park et al.
+(ICML 2023)
+LNN
+Chahine et al.
+(Sci. Robot. 2023)
+Hybird-DWT
+Sahaet al.
+(ICC 2023)
+Improve LIME
+Meng et al.
+(FUZZ 2023)
+Jolt
+Cai et al.
+(NeurIPS2023)
+Lag-Llama
+Rasul et al.
+(NeurIPS2023)
+LLMTIME
+Gruver et al.
+(NeurIPS2023)
+ROBUST
+Agarwal et al.
+(ICRA 2023)
+ChatTime
+Wang et al.
+(AAAI 2025)
+TransferKF
+Qiuet al.
+(EACL 2023)
+TSMixer
+Ekambaramet al.
+(KDD 2023)
+2023
+MSGNet
+Cai et al.
+(AAAI 2024)
+SMORE
+Wang et al.
+(DAC 2024)
+Two-stage  
+Yuan et al.
+(VR 2024)
+ITSR
+Shi et al.
+(KDD 2024)
+CTOT
+Jinet al.
+(IJCAI 2024)
+JoLT
+Cai et al.
+(AAAI 2024)
+TimeGPT-1
+Garza et al.
+(ArXiv2023)
+CALF
+Liu et al.
+(AAAI 2025)
+2025-present
+2024
+Timer
+Liu et al.
+(ICML 2024)
+MOMENT
+Goswami et al.
+(ICML 2024)
+TimesFM
+Das et al.
+(ICML 2024)
+Moirai
+Woo et al.
+(ICML 2024)
+LLM4TS
+Chang et al.
+(NeurIPS2024)
+Time-LLM
+Jinet al.
+(ICLR 2024)
+Chronos
+Ansari et al.
+(TMLR 2024)
+ETP
+Liu et al.
+(ICASSP 2024)
+GTT
+Feng et al.
+(CIKM 2024)
+TTMs
+Ekambaramet al.
+(NeurIPS2024)
+FOIL
+Liu et al.
+(ICML 2024)
+Koodos
+Cai et al.
+(NeurIPS2024)
+OODRL
+Tien et al.
+(Structures 2024)
+Connect Later  
+Qu et al.
+(ICML 2024)
+TKNets
+Zeng et al.
+(AAAI 2024)
+CCR
+Feng et al.
+(ISCI 2024)
+DIOSC 
+Oublalet al.
+(ICLR 2024)
+SCNN
+Deng et al.
+(TKDE 2024)
+OOD-TV-IRM
+Wang et al.
+(ICLR 2025)
+!-VAE
+Ramakrishna et al.
+(TCPS 2022)
+GILE
+Qian et al.
+(AAAI 2021)
+TTSO
+Jinet al.
+(NeurIPS2024)
+RAINCOAT
+He et al.
+(ICML 2023)
+Extrinsic
+Decoupling-basedIntrinsic
+Concept Drift
+Large Time Series Models
+Invariant-based
+Covariate Shift
+Adaptive Mechanism-based
+Gogra
+Miyaguchiet al.
+(AAAI 2019)
+PSO
+Oliveira et al.
+(ICTAI 2017)
+DIDA
+Zhang et al.
+(NeurIPS2022)
+HTSF
+Duan et al.
+(ICPADS 2022)
+CORAL
+Ott et al.
+(MM 2022)
+GradExp
+Bennettet al.
+(TECS 2022)
+HSN-LSTM
+Zheng et al.
+(TKDE 2022)
+FEDformer
+Zhou et al.
+(ICML 2022)
+ST-Norm
+Hu et al.
+(ICDM 2023)
+OneNet
+Wen et al.
+(NeurIPS2023)
+Dish-TS
+Fan et al.
+(AAA 2023)
+TCVAE
+Deng et al.
+(TNNLS 2024)
+FedST
+Wu et al.
+(MM 2024)
+TS-DM
+Wang et al.
+(TCYB 2024)
+WormKAN
+Xu et al.
+(NeurIPS2024)
+SOLID
+Chen et al.
+(KDD 2024)
+Li et al.
+(TPAMI 2024)
+Cedar
+X et al.
+(TKDD 2024)
+CATS
+Lu et al.
+(ICML 2024)
+TS_Adam
+Dong et al.
+(SSRN 2024)
+In-Flow
+Fan et al.
+(KDD 2025)
+TFPS
+Sun et al.
+(NeurIPS2025)
+DeCau
+Liu et al.
+(TKDE 2025)
+JointPGM
+He et al.
+(TNNLS 2025)
+BTOA
+Zhang et al.
+(TLR 2025)
+ST-SSDL
+Gao et al.
+(NeurIPS2025)
+PROCEED
+Zhao et al.
+(KDD 2025)
+FUELS
+Liu et al.
+(AAAI 2025)
+MetaEformer
+Huang et al.
+(KDD 2025)
+TD-IVDM
+Wang et al.
+(Neucom. 2025)
+ACI
+Gibbset al.
+(JMLR 2024)
+PE-Att
+Narwariyaet al.
+(CSMF 2022)
+FSD
+Kulinskiet al.
+(NeurIPS 2020)
+Figure 2:A research roadmap of representative methods for TS-OOG. The methods are categorized along three dimensions:
+data distribution assumptions (indicated by border color), representation learning strategies (indicated by line style), and OOD
+evaluation protocols (indicated by block color). Methods within the roadmap are presented in chronological order. For a more
+comprehensive summary, please refer to the main text.
+keydimensions:datadistribution,representationlearn-
+ing,andOODevaluation,offeringaclearlensthrough
+which to understand the field.
+•We introduce and elaborate on several important
+and emerging categories, including decoupling-based
+methods,invariant-basedmethods,adaptivemechanism-
+based, and LTSMs, as illustrated in Fig. 3. Addition-
+ally, we incorporate a wide range of recent studies
+(over 55% published in 2024 and 2025).
+•Weconductadeepanalysisofthefoundations,techni-
+cal details, and real-world applications of various ap-
+proaches. Furthermore, we have established an open-
+source code repository1 to facilitate future research
+and practical implementation in the community.
+Organization.The remainder of this paper is organized
+as follows: section 2 introduces the background of TS-
+OOG. Section 3 details our proposed taxonomy, the core
+components of which are elaborated upon in the subsequent
+chapters: section 4 explores data distribution, section 5 is
+dedicated to representation learning, and section 6 focuses
+on OOD evaluation. Following this detailed classification,
+sections 7 and 8 discuss application scenarios, challenges,
+1https://tsood-generalization.com
+Time Series 
+OOD 
+Generalization
+Figure 3:A comprehensive taxonomy of TS-OOG methods.
+and future directions, respectively. Finally, section 9 con-
+cludes the survey.
+X. Wu et al.:Preprint submitted to ElsevierPage 3 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+2. Background
+2.1. Definition of Time Series Data
+Timeseriesisasequenceofdatapointsorderedbytime,
+typically representing measurements or observations taken
+atsuccessive,equallyspacedpointsintime.Mathematically,
+atimeseries𝑋={𝑋 𝑡}𝑇𝑡=1 consistsof𝑇observationswhereeach𝑋𝑡∈ℝ 𝑝 represents the value of the time series at time
+𝑡,and𝑝denotesthedimensionalityofeachobservation(i.e.,
+thenumberoffeaturesateachtimestep).Dataaugmentation
+operations such as the flipping operation generate a new
+sequence𝑋 ′𝑡 =−𝑋 𝑡.Forcases[13,143,50],thetimeseries
+𝑋𝑡isdecomposedas𝑋 𝑡=𝜏 𝑡+𝑠𝑡+𝑟𝑡,where𝜏 𝑡representsthe
+trendcomponent,𝑠 𝑡 denotestheseasonalcomponent,and𝑟 𝑡
+signifies the residual component.
+Consider a time series trainingtrain = {(𝑋𝑖,𝑌𝑖)}𝑇𝑖=1,where each𝑋 𝑖 ∈⊂ℝ 𝑝 is a𝑝-dimensional instance,
+and𝑌 𝑖 ∈𝑌= {1,⋯,𝐶}is its label. Assume the dataset
+comprises𝑁latentdomains,where1≤𝑁≤𝑇.Eachlatent
+domain𝑖has an associated joint distributionℙ𝑖(𝑋,𝑌)over
+×.Theweightsofthesedistributionsaredenotedby𝜋 𝑖,
+satisfying ∑𝑁𝑖=1𝜋𝑖 = 1and𝜋𝑖 >0. The overall distribution
+of the time series is expressed as a weighted sum of the
+distributions across all latent domains:
+ℙtrain(𝑋,𝑌)=
+𝑁∑
+𝑖=1
+𝜋𝑖ℙ𝑖(𝑋,𝑌).(1)
+Here,ℙ train(𝑋,𝑌)aligns with the joint distribution of the
+dataset over the input-output space×. Each latent
+domain is represented by a set of samples following its dis-
+tribution. These samples can be freely interchanged within
+their respective domains.
+We provide a list of commonly used notations in Table
+1.
+2.2. Formalizing Generalization Challenges in
+Time Series
+Toproperlysituatethecontributionsofvariousmethod-
+ologies, it is crucial to formally define the distinct gener-
+alization challenges that arise in time series analysis. We
+delineate two primary problems, which are distinguished
+fundamentally by their underlying mathematical assump-
+tions regarding the stability of the task’s input and output
+spaces.
+2.2.1. OOD Generalization within a Fixed Time Series
+Context
+The classical formulation of OOD generalization ad-
+dresses scenarios where a model must adapt to a new data
+distribution while the core task remains unchanged. This
+is mathematically defined by the assumption that the input
+spaceand the output spaceare invariant between the
+training and test sets:
+train= test and train= test.(2)
+Table 1
+Notations used in this survey.
+Notation Description Notation Description
+𝑋𝑡 Observations at
+time point𝑡
+𝑦Label
+𝑌𝑡 Predictions at
+time point𝑡
+Label space
+Input space Loss function
+𝜋𝑖 The weight of the
+𝑖-th domain
+𝜃Parameter
+Domain 𝑓(⋅)Predictive model
+ℙ(⋅)Distribution 𝔼(⋅) Expectation
+The generalization challenge arises exclusively from a shift
+in the joint probability distribution of the data:
+ℙtrain(𝑋,𝑌)≠ℙ test(𝑋,𝑌).(3)
+The uniqueness for time series lies in the nature of this
+distributional shift. Unlike static data such as images where
+ashiftmightbeachangeinlightingorbackground,theshift
+intimeseriesisamanifestationofadynamic,non-stationary
+data-generating process that evolves over time.
+The objective is to train a model𝑓 𝜃 that minimizes
+the expected loss over future observations from this evolv-
+ing process. The general OOD objective,min𝜃 𝔼(𝑋,𝑌)∼ℙ test
+[(𝑓𝜃(𝑋),𝑌)], is therefore specialized for time series to
+explicitly model this forward-looking prediction task:
+min
+𝜃
+𝔼{𝑋𝑡,𝑌𝑡}∼ℙtest
+[ 𝑇+𝜏∑
+𝑡=𝑇+1
+(𝑓𝜃(𝑋𝑡−Δ∶𝑡−1),𝑌𝑡)
+]
+,(4)
+where𝜏representsthepredictionhorizon(thenumberoffu-
+ture steps to forecast), andΔdenotes the look-back window
+(the number of past steps used as input). This formulation
+encapsulates the goal of adapting to temporal drifts for a
+single, well-defined task.
+2.2.2. Cross-Domain and Cross-Task Generalization
+A more profound generalization challenge arises when
+modelsmustoperateacrossdifferentdomainsortaskswhere
+the core assumption of fixed input and output spaces is
+relinquished.Thistypeofgeneralization,extensivelystudied
+in the fields of transfer learning and meta-learning, requires
+models to transfer knowledge learned from potentially di-
+verse source datasets (𝑆𝑖) to new target tasks (test) that may
+be structurally different.
+Mathematically, this scenario is characterized by a de-
+parture from the assumption in Eq. (2). The input spaces
+() and/or output spaces () may differ between source
+domains/tasks (𝑆𝑖) and the target domain/task (test):
+𝑆𝑖 ≠ test and/or 𝑆𝑖 ≠ test.(5)
+Inthecontextoftimeseries,thismathematicalinequality
+hasprofoundphysicalmeaning.Adifferenceininputspaces
+(𝑆𝑖 ≠  test) means the model must generalize across time
+X. Wu et al.:Preprint submitted to ElsevierPage 4 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+series with different numbers of variates, different physical
+units, and entirely different feature sets, for instance from
+financial market data to clinical ECG signals. A difference
+inoutputspaces( 𝑆𝑖 ≠ test)meansthetaskitselfchanges,
+for example from a regression problem like forecasting to a
+classification problem like anomaly detection.
+Theobjectiveinthissettingextendsbeyondmererobust-
+ness to distributional shift within a single task (as described
+in Sec. 2.2.1). Instead, the primary goal is typically to learn
+universalrepresentationsoftemporaldynamics(e.g.,trends,
+seasonality,anomalies,causalrelations)duringalarge-scale
+pre-trainingphaseondiversesourcedata.Theserepresenta-
+tions should be sufficiently abstract and informative to be
+effectivelyredeployed(often viazero-shotinferenceorfew-
+shot fine-tuning) across disparate target domains and tasks
+defined by Eq. (5).
+Unlikethefixed-contextOODproblemwhichhasaclear
+objective function like Eq. (4) focused on minimizing loss
+for a specific future prediction task, a single, equivalent
+objective function for the general cross-domain/cross-task
+setting is less straightforward to formulate, especially for
+zero-shot generalization. The objective is often implicitly
+defined by the pre-training strategy (e.g., masked prediction
+lossacrossdiverseseries,contrastiveobjectives)whichaims
+toproducerepresentationsthatexhibitstrongtransferability.
+Performance is typically measured post-hoc via evaluation
+protocolsondownstreamtargettasks.Consequently,theob-
+jectivefunctiondefinedinEq.(4)isgenerallynotapplicable
+to this scenario due to the potential changes in input/output
+spaces and task definition.
+While methods like decoupling and invariant learning
+primarilytargetthechallengeoutlinedinSec.2.2.1,LTSMs,
+leveraging extensive pre-training, have emerged as a promi-
+nent approach particularly aimed at tackling this more am-
+bitiouscross-domainandcross-taskgeneralizationproblem,
+as will be discussed further in Sec. 5.4. It is worth noting,
+however, that LTSMs can also be applied to the fixed-
+context OOD problem (Sec. 2.2.1), where their pre-trained
+representationsmightofferenhancedrobustnessagainstdis-
+tributional shifts compared to models trained solely on the
+target task’s historical data.
+3. Taxonomy
+This section will provide a detailed overview of the TS-
+OOGmethods.AsshowninFig.4,wediscussthesemethods
+from the following three perspectives:
+(1)Data Distribution:These methods primarily focus on
+addressing the differences in data distribution between
+the training and test datasets. Two popular approaches
+underthisconceptare:a).CovariateShift:Thisassumes
+that the distribution of input features changes between
+the training and testing phases, while the conditional
+distributionℙ (𝑌∣𝑋 ) remains unchanged.b). Concept
+Drift:As time progresses or the environment changes,
+the conditional distributionℙ (𝑌∣𝑋 ) shifts. In other
+words, there is a fundamental change in the concept or
+environment dynamics between the training and testing
+stages.
+(2)Representation learning:These methods aim to re-
+duce or eliminate the differences between data distri-
+butions by learning effective feature representations,
+thereby improving the model’s generalization ability.
+Four representative techniques are:a). Decoupling-
+basedMethods:Thisapproachdecomposesfeaturesinto
+task-relevant and irrelevant parts, thereby eliminating
+the interference of irrelevant features on the model and
+enhancing its robustness.b). Invariant-based Methods:
+This approach focuses on extracting features that re-
+main invariant across different domains, ensuring that
+the model can still rely on these stable features for
+prediction when facing distribution shifts.c). Adaptive
+Mechanism-basedMethods:Thisapproachequipsmod-
+els with mechanisms to dynamically adjust to evolving
+data distributions, enabling real-time adaptation and
+continual learning, rather than relying solely on static
+representations.d). LTSMs:This emerging paradigm
+utilizes models with massive scale, pre-trained on ex-
+tensiveanddiversedatasets.Theirstronggeneralization
+capabilitystemsfromlearninguniversalpatternsfroma
+widearrayofdatadistributions,whichenhancesrobust-
+ness against distribution shifts. This category is further
+divided into approaches that adapt large language mod-
+els (LLMs) and those that pre-train foundation models
+directly on time series data.
+(3)OOD Evaluation:These methods assess a model’s per-
+formance on OOD data and generally include two ap-
+proaches:a). Extrinsic OOD Evaluation:This involves
+constructing or collecting OOD test datasets with real
+labels (or generating pseudo-labels) to directly measure
+the model’s prediction or classification performance
+across different distributions.b). Intrinsic OOD Eval-
+uation:This involves analyzing the internal character-
+istics of the model (such as uncertainty quantification,
+consistency of feature distributions, and smoothness of
+responses) to indirectly infer the model’s generalization
+ability on OOD data.
+These three methods are conceptually distinct and can
+be used individually or in combination to achieve better
+performance. We will now elaborate on each method in
+detail.
+4. Data Distribution
+Thedistributionofdataisacriticalfactorthatdetermines
+a model’s generalization ability and robustness. However,
+real-world data is often dynamic and evolving rather than
+static, leading to distribution shifts across different stages,
+scenarios, or environments. Distribution shift violates the
+independent and identically distributed (i.i.d.) assumption
+in machine learning, posing significant challenges to model
+performance.Theprimarytypesofdistributionshiftinclude
+covariate shift and concept drift, as illustrated in Fig. 5.
+X. Wu et al.:Preprint submitted to ElsevierPage 5 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+Out-of-distribution
+Generalization
+in Time Series
+Data Distribution
+(Sec. 4)
+Covariate Shift
+BTOA [170] / Improved LIME [97] / [110] /SEGAL [98]/ PE-Att [104] /
+Two-stage method [163] / TKNets [164] / CTOT [67] / RevIN [71] /
+Connect Later [118] / ETSC [96] / TIMEX++ [88] / TFPS [132] /
+IN-Flow [33] / HTSF [27] / / GradExp[5] / JointPGM [60] / FSD [72].
+Concept Drift
+DIOSC [111] / RAINCOAT [58] / MetaEformer [64] / TCVAE [59] / [122] / INNT [20] /
+SOLID [11] / OneNet [173] / CATS [90] / DIDA [175] / [94] / TS_Adam [22] / [77] /
+DeCau [87] / WormKAN [155] / PROCEED [177] / Cogra [101] / HSN-LSTM [179] /
+CORAL [156] / TD-IVDM [145] / [40] / [108] / TS-DM [144] / CatSight [39] / PSO [55] /
+Autoencoder-ADWIN-LSTM [68] / OS-ELM [161] / ST-SSDL [44] / CEP [165] .
+Representation
+Learning (Sec. 5)
+Decoupling-based
+Multi-Structured Analysis:ITSR [130] / SCNN [18] / FSD [72] /𝛽-VAE [119] /
+MSGNet [6] / JointPGM [60] / Hybird-DWT [127]/MetaEformer [64] / FEDformer [180].
+Causality-Inspired:CTSDG [63] / MaSDEs [112] / LNN [9] /
+CCR [35] / DIOSC [111] / [77] / DIDA [175] / DeCau [87]/CauSTG [182].
+Invariant-based
+Invariant Risk Minimization:FOIL [81] / ROBUST [1] / TSModel [174] /
+TSMixer [30] / OOD-TV-IRM[146] / ST-Norm [62] / Cedar [19] / TFPS [132].
+Domain-Invariance:Two-stage method [163] / Connect Later [118] /
+TKNets [164] / RAINCOAT [58] / Koodos [8] / Diversify [92, 91] /
+OODRL [134] / In-N-Out [154] / SMORE [140] / EvoS [153] / RevIN [71] /
+GILE [114] / [110] / TCVAE [59] / INNT [20] / Dish-TS [32] / PE-Att [104].
+Adaptive
+Mechanism-based
+Explicit:[55] / [49] / SOLID [11] / BTOA [170] / HTSF [27] /
+DoubleAdapt [176] / CEP [165] / PROCEED [177] / ST-SSDL [44] /
+GradExp [5] / CTOT [67] / [122] / [108] / PSO [55] / OneNet [173].
+Implicit:TS_Adam [22] / Cogra [101] / WormKAN [155] /
+CORAL [156] / HSN-LSTM [179] / Meta-Learning [109] / FAD [171].
+Large Time
+Series Models
+LLM-based:(Tuning-based) Time-LLM [65] / Moirai [149] / ChatTime [139] /
+GPT4TS [181] / CALF [83] / TransferKF [117] / ETP [80] / LLM4TS [10];
+(Prompt-based) LLMTIME [53] / CloudOps [148] / TableTime [141].
+Time Series Foundation Models:PatchTST [106] / ForecastPFN [23]
+Jolt [7] / GTT [34] / TimeGPT-1 [47] / MOMENT [52] / Timer [86] /
+TimesFM [15] / Chronos [3] / TTMs [29] / Lag-Llama [120] / TimeRAF [166].
+OOD Evaluation
+(Sec. 6)
+Extrinsic
+Verifiable:Improved LIME [97] / SEGAL [98] / TIMEX++ [88] / CauSTG [182] / SCNN [18]/
+MSGNet [6] / MetaEformer [64] / FEDformer [180] / [77]/ DIDA [175] / DeCau [87] / [110] /
+TCVAE [59] / INNT [20] / ST-Norm [62] / Cedar [19] / TFPS [132] /JointPGM [60] / [94] /
+Cogra [101] / HTSF [27] / BTOA [170] / GradExp [5] /[122] / OneNet [173] /CEP [165]/
+PSO [55] / [40] / [108] / TS-DM [144] / ST-SSDL [44]/ HSN-LSTM [179] / CORAL [156] /
+TS_Adam [22] / WormKAN [155] / FUELS [84] / Dish-TS [32] / PROCEED [177] /RevIN [71] .
+Speculative:In-N-Out [154] / SMORE [140] / PE-Att [104] /
+Two-stage method [163] / LNN [9] / VRStrokeOOD[163].
+Intrinsic
+OODRL [134] / DIVERSIFY [92, 91] / CCR [35] / Koodos [8] / FAD [171] / FOIL [81] /
+CTSDG [63] / Connect Later [118] / EvoS [153] / DIOSC [111]/ TD-IVDM [145] /
+CatSight [39] / Autoencoder-ADWIN-LSTM [68] / [161] /OS-ELM [161] / FSD [72].
+Figure 4:A taxonomy examining methods for TS-OOG from three perspectives: data distribution, representation learning, and
+OOD evaluation. This includes various approaches like covariate shift adaptation, invariant learning, adaptive mechanism-based
+methods, and large time series models (LTSMs). Note that OOD evaluation specifically for LTSMs is not summarized here due
+to the current lack of standardized evaluation protocols.
+4.1. Covariate Shift
+Covariate shift refers to a change in the input feature
+distributionℙ(𝑋)whiletheconditionaldistributionℙ(𝑌|𝑋)
+remains constant. Its fundamental impact is that the feature
+relationships learned by a model on the training set may no
+longer hold in the testing environment, thereby impairing
+generalization performance. To address this, the research
+community has proposed various strategies from the per-
+spectives of distribution modeling, feature alignment, and
+representation learning.
+On one hand, generative modeling and data augmenta-
+tion methods enhance model robustness by expanding the
+training distribution and increasing sample diversity. For
+instance, conditional variational autoencoders [60] further
+mitigatedistributionshiftscausedbyfeaturereplacementby
+generating samples consistent with the original distribution
+[95].
+Ontheotherhand,withtheriseoftimeseriesandcross-
+domain tasks, research on covariate shift has increasingly
+emphasized dynamic and domain-adaptive solutions. Typi-
+calapproachesincludedomainadaptationmethodsbasedon
+optimal transport or correlation alignment to learn domain-
+invariant embeddings, and input distribution stabilization
+strategiesbasedonnormalizationandtransformationmech-
+anisms, such as removing non-stationary components from
+time series to maintain predictive stability [71]. Further-
+more, recently proposed frameworks featuring decoupled
+and adaptive mechanisms (e.g., [132, 60, 27, 170, 5]).
+X. Wu et al.:Preprint submitted to ElsevierPage 6 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+(a) Original data (c) Concept drift 
+changesℙ(#|%)
+(b) Covariate shift 
+changes, but not ℙ(#|%)ℙ(%)
+Decision Boundary
+Figure 5:Each circle represents a data instance, with different
+colors indicating the class to which the instance belongs.
+(a). Original data:The distribution of instances and the
+classification boundary (dashed line) remain stable.(b). Co-
+variate shift:The distribution of instances changes (the feature
+distributionℙ(𝑋)changes), but the class decision boundary
+ℙ(𝑌|𝑋)remains unchanged.(c). Concept drift:The class
+decision boundaryℙ(𝑌|𝑋)changes, but the distribution of
+instances (the feature distributionℙ(𝑋)) remains unchanged.
+4.2. Concept Drift
+Unlike covariate shift, concept drift refers to scenarios
+wheretherelationshipbetweeninputsandoutputs,ℙ(𝑌|𝑋),
+changes [42]. This change typically stems from an evolu-
+tion in the underlying data generation process or system
+semantics. For example, in time series tasks, a change in
+the correlation between attributes can directly lead to a
+decline in model performance in subsequent phases [111].
+Thefundamentalchallengeofconceptdriftisthatitinvolves
+notjustachangeininputfeatures,butatransformationofthe
+target patterns themselves.
+Research on addressing concept drift primarily focuses
+on three main ideas: structural decoupling, feature invari-
+ance learning, and adaptive mechanisms. First, decoupled
+modeling aims to capture stable patterns by separating
+modes at different semantic levels. For example, MetaE-
+former decomposes time series into trend and seasonal
+components to extract meta-patterns [64], while CATS
+[90] forms new exogenous variables by decoupling inter-
+sequence correlations [39]. Additionally, works from a
+causal perspective (e.g., DIDA [175], DeCau [87], and
+transferabletimeseriesforecastingundercausalconditional
+shift[77])improvegeneralizationbydistinguishingbetween
+causal and spurious correlations. Second, invariant mod-
+eling seeks to learn latent representations that are stable
+across different distributions. For example, TCVAE [59]
+and INNT [20] achieve temporal distribution smoothing
+through latent space mapping. Finally, adaptive and drift
+detectionmechanismsprovidefeasiblesolutionsforconcept
+driftindynamicenvironments.Continuousgradientupdates
+[122], real-time calibration at the inference stage [11, 177],
+and optimization-based parameter tuning [55] have all been
+proven effective. Unsupervised detection methods, such
+as CatSight [39] and Autoencoder-ADWIN-LSTM [68],
+monitor potential concept changes by analyzing prediction
+or reconstruction errors, thereby establishing a prerequisite
+for model adaptation.
+In many real-world scenarios, covariate and concept
+drifts often coexist and are intertwined. Consequently, re-
+search is gradually shifting towards designing unified and
+robust modeling frameworks to simultaneously address dis-
+tributional changes at both the input and semantic levels.
+Typical works such as Dish-TS [32] and ST-Norm [62] use
+spatio-temporal normalization to reconcile spatial hetero-
+geneity and temporal dynamics. FEDformer [62] stabilizes
+statistical properties while capturing long-term dependen-
+cies. Meanwhile, Cedar [19] and ACI [48] approach the
+problemfromadomaingeneralizationperspective,building
+general-purpose models adaptable to hybrid shifts. This
+trend signifies that the study of distribution learning is
+advancing towards a more holistic and dynamic paradigm.
+5. Representation Learning
+In time series data, distribution shifts due to seasonal-
+ity, trends, or unexpected events often cause mismatches
+between training and test data. Representation learning is
+crucial for TS-OOG as it extracts robust features to enhance
+generalization.Tables2and3summarizethekeycharacter-
+istics of different approaches.
+5.1. Decoupling-based Methods
+Decoupling-based methods address distribution shifts
+by separating time series into relevant and irrelevant fea-
+tures, thereby improving model robustness and generaliza-
+tion across different temporal environments [150, 90, 33].
+Thisensuresperformancestability.Twomajorstrategiesare
+introduced below: multi-structured analysis and causality-
+inspired approaches.
+5.1.1. Multi-Structured Analysis
+Multi-structured analysis methods based on decoupling
+decompose time series data (e.g., through label decompo-
+sition or component decomposition) into multiple indepen-
+dent and interpretable parts such as short-term, long-term,
+and seasonal components. For example, ITSR [130] applies
+alearnableorthogonaldecompositiontopartitiontimeseries
+into invariant and correlated features, ensuring consistency
+of core patterns across different domains while mitigating
+domain shifts. SCNN [18] decomposes multivariate time
+series into structured and heterogeneous components, with
+dedicated sub-networks modeling each component to pre-
+dict complex spatiotemporal patterns efficiently. In addi-
+tion, FSD [72] leverages conditional distribution tests to
+locate features where shifts occur, thus enhancing robust-
+ness in high-dimensional and noisy environments.𝛽-VAE
+[119] uses latent-space modeling for efficient OOD detec-
+tion,sensitivelycapturingchangesinimagefeaturesthrough
+partial decomposition of latent variables, thereby identify-
+ing OOD samples. JointPGM [60] decomposes the time-
+variant distributional shift into intraseries and interseries
+components, which are then modeled by distinct learners.
+MetaEformer [64] utilizes seasonal-trend decomposition to
+extract and purify fundamental waveforms known as meta-
+patterns, which are then adaptively leveraged to reconstruct
+X. Wu et al.:Preprint submitted to ElsevierPage 7 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+Table 2
+Comparison of decoupling-based, invariant-based, and adaptive mechanism-based classification methods.
+Category Subcategory Model Data Type
+Decoupling-
+based
+Multi-Structured Analysis ITSR [130] Multivariate discrete time series
+Multi-Structured Analysis SCNN [18], FSD [72], St-RKM [136], MSGNet [6], JointPGM
+[60], MetaEformer [64], FEDformer [180]
+Multivariate time series
+Multi-Structured Analysis𝛽-VAE [119] Timestamped time series
+Causality-Inspired Causal-HMM [75], CTSDG [63], LNN [9] Multivariate time series
+Causality-Inspired MaSDEs [112] Multivariate time series with noise
+Causality-Inspired CCR [35] Perturbed univariate time series
+Causality-Inspired DIOSC [111], [77], DIDA [175], DeCau [87] Cross-domain time series
+Invariant-
+based
+Invariant Risk Minimization FOIL [81], TSMixer [30], Meta-Learning [109],TFPS [132] Multivariate time series
+Invariant Risk Minimization Cedar [19] Continuous time series
+Invariant Risk Minimization ROBUST [1], OOD-TV-IRM [146] Multivariate discrete time series
+Invariant Risk Minimization TSModel [174] Cross-domain time series
+Domain-Invariance Two-stage [163], TKNets [164], Diversify [92], In-N-Out [154],
+INNT [20], [110], ST-Norm [62], TCVAE [59]
+Multivariate discrete time series
+Domain-Invariance Connect Later [118], PE-Att [104] Multivariate time series
+Domain-Invariance Koodos [8], OODRL [134] Continuous time series
+Domain-Invariance SMORE [140], EvoS [153] Discrete time series
+Adaptive
+Mechanism-
+based
+Explicit CEP [165], [108], [49], CTOT [67], GradExp [5], PSO [55] Univariate time series
+Explicit PROCEED [177], BTOA [170], HTSF [27], DoubleAdapt [176],
+SOLID [11], OneNet [173]
+Multivariate time series
+Explicit ST-SSDL [44] Spatio-Temporal Time Series
+Implicit Cogra [101], TS_Adam [22], Meta-Learning [109] Univariate time series
+Implicit HSN-LSTM [179] Multivariate time series
+Implicit WormKAN [155], CORAL [156] Co-evolving time series
+Implicit FAD [171] Cross-domain time series
+futureloadpatterns.FEDformer[180]combinesaseasonal-
+trend decomposition method to capture the global profile of
+a time series with a frequency-enhanced Transformer de-
+signed to model more detailed structures. Finally, MSGNet
+[6] employs frequency-domain analysis to decompose time
+series into multi-scale components and combines adaptive
+graph convolutions to capture cross-series correlations at
+different temporal scales, thus boosting both the accuracy
+of multivariate time series forecasting and generalization to
+OOD samples.
+5.1.2. Causality-Inspired Models
+The decoupling-based causal approaches mitigate spu-
+rious correlations in time series by isolating and extracting
+causal features, thereby significantly enhancing the model’s
+generalization performance on unseen distributions. Pro-
+gressively moving from raw causal structures to extracting
+causal features subject to less local distribution shift, then
+to extracting causal features under more substantial global
+distribution shifts, these methods gradually enhance adapt-
+ability to complex time series [77]. For instance, Causal-
+HMM[75]divideshiddenvariablesintodisease-relatedand
+spurious components, establishing a foundation for robust
+prediction by isolating causal features. Building on this,
+CTSDG [63] introduces structural causal models combined
+withcyclic latentvariablemodels, furtherstrengtheningthe
+modeling of causal relationships in complex time series.
+To handle uncertainty and noise in time series, MaSDEs
+[112] adopt a neural stochastic differential game frame-
+work, employing multi-agent collaboration to achieve more
+robust causal feature extraction. LNN [9] takes advantage
+of liquid neural networks’ dynamic causal modeling capa-
+bilities, improving adaptability and robustness in dynamic
+environments. As methods evolve, CCR [35] focuses on
+extracting causal features related to external disturbances
+throughcausalrepresentationlearning,enhancingpredictive
+power under exogenous conditions. Similarly, DIDA [175]
+disentangles spatio-temporal data into invariant and variant
+patterns,usingacausalinterventionmechanismtoeliminate
+the spurious impacts of variant patterns and enhance gener-
+alization. DeCau [87] decomposes urban flow data into sea-
+sonal and trend components, attributing distribution shifts
+in each part to distinct context and structural factors, and
+thenappliescausalinterventionandadjustmentaccordingly.
+Finally, DIOSC [111] incorporates contrastive learning to
+optimizethecausalrepresentationoftimeseriesunderinde-
+pendence constraints, ensuring strong model generalization
+across diverse scenarios.
+5.2. Invariant-based Methods
+Invariant-basedmethodsaimtoextractfeaturerepresen-
+tations that remain stable across different environments in
+dynamic time series data, thereby addressing the challenges
+posed by distribution shifts. These approaches typically
+follow two complementary paradigms: one constrains the
+modeltorelyoninvariantfeaturesviaanoptimizedobjective
+function (e.g., IRM), while the other eliminates domain
+discrepancies in the feature space (e.g., domain-invariance
+learning).
+5.2.1. Invariant Risk Minimization
+The core idea of IRM is to discover feature representa-
+tions that remain invariant across all training environments,
+thereby reducing the model’s reliance on spurious corre-
+lations specific to particular environments. For instance,
+FOIL [81] proposes a model-agnostic solution for invariant
+learning in time series forecasting through a surrogate loss
+X. Wu et al.:Preprint submitted to ElsevierPage 8 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+function and an environment inference module. A game-
+theoretic robust forecasting method [1] applies the IRM
+concept by simulating adversarial perturbations to histori-
+cal data. Moreover, Zhang et al. [174] combine a special-
+ized model architecture with IRM to capture cross-domain
+invariant features, further boosting generalization perfor-
+manceintimeseries.Cedar[19]proposesadomaindiscrep-
+ancy regularization term to enforce consistent forecasting
+performance across different domains, thereby improving
+generalization. TFPS [132] tackles patch-level distribution
+shifts by learning multiple stable predictive functions, each
+specialized for a distinct data pattern, thus aligning with
+the IRM goal of finding invariant predictors. Wang et al.
+[146] leverage the total variation model and the primal-dual
+optimization method to enhance the model’s generalization
+ability in OOD scenarios. By learning consistent features
+across diverse environments, IRM helps models maintain
+robust performance when facing unseen periods or sudden
+events.Intimeseriesapplications,combiningIRMmethods
+withtemporalstructuremodeling,dynamicinvariantfeature
+learning,meta-learning,adversarialtraining,andgenerative
+models have become a powerful toolkit for improving fore-
+casting accuracy and generalization [176, 30, 109].
+5.2.2. Domain-Invariance Models
+Domain-invariance methods seek to construct univer-
+sal feature representations that enable models to maintain
+stable performance across different domains or environ-
+ments, thereby mitigating performance degradation caused
+by distribution shifts [110]. First, they optimize the feature
+representations to maintain consistency across domains, ef-
+fectivelytacklingdistributionshifts[163,118].Forexample,
+conditional generative adversarial networks can discretize
+the output space and learn conditionally domain-invariant
+representations,improvingadaptationtodifferentinteractive
+environments [163]. Furthermore, techniques such as the
+Koopman operator can map complex nonlinear temporal
+dynamicstolinearspaces,bolsteringmodeladaptabilityand
+stabilityinchangingenvironments[164].Forexample,Koo-
+dos[8]incorporatestheKoopmanoperatortolinearizetime
+evolution,combinedwithamulti-scaleattentionmechanism
+to capture feature distribution evolution. This approach en-
+ablesmodelstoremainstableandadaptableovercontinuous
+temporal changes, effectively handling distribution shifts
+in dynamic environments. Likewise, ST-Norm [62] uses
+invertible normalizing flows to transform spatio-temporal
+dataintoaunified,stationarydistribution,therebyremoving
+both spatial and temporal shifts. TCVAE [59] employs a
+temporal conditional variational autoencoder to model dy-
+namicdistributionaldependencies,adaptingtodistributional
+shift by conditioning latent variables on temporal factors.
+INNT [20] also utilizes an invertible neural network to map
+time series into a latent space, where a pre-training strategy
+explicitly minimizes the distribution divergence between
+historicalandfuturedata.Additionally,somemethodsmaxi-
+mizedistributionaldiversitytopreserveheterogeneitywhile
+minimizing differences to reinforce domain invariance [92].
+Lu et al. [91] propose an iterative framework that identifies
+worst-case potential distribution scenarios and reduces dis-
+crepancies. Furthermore, targeted enhancement strategies
+and adversarial training introduced during the fine-tuning
+phase improve the robustness of the model and the perfor-
+mance of the cross-domain, ensuring efficiency on unseen
+distributions [118, 134, 154]. Applying hyperdimensional
+computing and multi-scale attention mechanisms enhances
+generalizationwhendealingwithmulti-sensordataandcon-
+tinuous distribution shifts [140, 153].
+5.3. Adaptive Mechanism-based Methods
+While the aforementioned categories of representation
+learning methods focus on enhancing a model’s static gen-
+eralizationcapabilities,thissectiondelvesintostrategiesfor
+adaptive representation learning in dynamic environments.
+As time series distributions continuously evolve, relying
+solely on static representations acquired during training is
+often insufficient to maintain stable performance.
+Representation learning methods based on adaptive
+mechanismsarecenteredonamodel’scapacityfordynamic
+response and continuous adjustment in the face of distri-
+butional shifts in time series data. The core principle is to
+embed adjustable adaptive mechanisms within the model’s
+architecture, optimization process, or inference phase. This
+enables the model to proactively update itself in response to
+evolvingenvironmentalanddatadistributions,thusensuring
+stable performance and consistent representations in non-
+stationary environments. Broadly, these methods can be
+categorizedintotwoprimaryapproaches:explicitadaptation
+mechanisms and implicit adaptation mechanisms.
+5.3.1. Explicit Adaptation Mechanisms
+Explicit adaptation mechanisms operate directly on a
+model’s parameters or output process, enabling a rapid re-
+sponse to distributional shifts via explicit update strategies.
+These methods typically leverage incoming data streams
+during the testing or deployment phase for real-time model
+adjustments to maintain alignment with the current envi-
+ronment [55, 49]. For example, SOLID [11] dynamically
+constructscontextuallysimilarsamplestoachievelocaldis-
+tribution alignment, BTOA [170] employs online data aug-
+mentation to mitigate concept drift, and PROCEED [177]
+proactively predicts and compensates for potential distribu-
+tion shifts to perform lightweight model calibration during
+inference. Similarly, CEP [165] tackles recurring concept
+drift by maintaining a dynamic pool of specialized fore-
+casters, retrieving an existing forecaster for known patterns,
+and evolving a new one when a new concept is detected,
+thereby retaining knowledge of past concepts. Furthermore,
+ST-SSDL[44],throughself-superviseddeviationmodeling,
+combines contrastive and deviation losses to enable the
+modeltoquantifythedynamicdiscrepancybetweencurrent
+inputsandhistoricalpatterns.Thisallowsittoidentifyinputs
+that deviate from these patterns during inference, thereby
+facilitatingrapidadaptationtonon-stationaryenvironments.
+Inadditiontoinference-timeadjustments,someresearch
+embeds adaptability more deeply into the training process,
+X. Wu et al.:Preprint submitted to ElsevierPage 9 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+givingrisetodynamicmodelandmeta-learningframeworks
+[40, 122, 94, 144]. Such approaches learn not only the pri-
+marytaskbutalsothestrategyofhowtoadapttochangesin
+thattask[108].Forinstance,theHTSF[27]frameworkuses
+ahypernetwork todynamicallygenerate themainnetwork’s
+parameters based on the input data distribution, allowing
+the model architecture to reconfigure itself automatically in
+different environments. Methods like GradExp [5] employ
+mechanisms such as continuous adaptation, differentiable
+forgetting, and adaptive sampling to dynamically balance
+the weights of new and old knowledge, enabling the model
+to maintain its learning plasticity and generalization perfor-
+mance in long-term, evolving non-stationary environments.
+5.3.2. Implicit Adaptation Mechanisms
+Implicit adaptation mechanisms, in contrast, embed in-
+trinsic plasticity within the model’s underlying architecture
+or optimization process. This enables the model to self-
+adjust in response to environmental changes without the
+needforexplicitexternalintervention.Theseapproachesare
+typicallyrealizedthroughinnovationsinoptimizerdesignor
+representationalstructure,renderingadaptabilityanintrinsic
+property of the model rather than an externally applied
+operation.
+At the optimization level, methods like TS_Adam [22]
+andCogra[101]enhancethestabilityandresponsivenessof
+theoptimizationprocess.TS_Adamachievesthisbyimprov-
+ing the bias correction mechanism of the Adam optimizer,
+whileCograintroducesanovelsequentialmeantracker,both
+allowing parameter updates to respond more sensitively to
+the dynamic changes of a non-stationary loss landscape.
+At the representation level, WormKAN [155] and CORAL
+[156] learn the geometric structure of the latent space,
+such that concept drift manifests as analytically tractable
+and traceable changes within the internal representation.
+Meanwhile,HSN-LSTM[179]integratesthecomputational
+paradigms of spiking and recurrent neurons, endowing the
+modelwithhighsensitivitytodynamicinputsandstructural
+adaptability at the network architecture level.
+Compared to explicit mechanisms, implicit approaches
+place a greater emphasis on self-organization and gradual
+evolution,equippingthemodelwithmoreenduringadaptive
+potential in long-term dynamic environments.
+5.4. Large Time Series Models
+LTSMs constitute a paradigm designed to tackle the
+broader challenge of cross-task and cross-domain gener-
+alization, as discussed in Sec. 2.2.2. Unlike conventional
+methods that typically assume shared input-output spaces,
+LTSMsaimtotransferknowledgeacrossheterogeneoustime
+series datasets [66]. Their strong generalization capability
+arises not from explicit OOD mechanisms, such as invari-
+ance enforcement, but rather from large-scale pre-training
+on diverse corpora, enabling them to capture universal rep-
+resentationsoftemporaldynamicsapplicableinzero-shotor
+few-shot scenarios. As illustrated in Fig. 6, LTSMs can be
+broadly divided into two main categories: (a) LLM-based
+methods, which leverage pre-trained LLMs for time series
+Tokenizer
+1
+ 2
+Related Text
+Tabular Time SeriesTime Series
+Option
+! Textual Out.
+!
+❄Large Language Models
+Patching
+Transform
+! Temporal Out.
+(a) Tuning-based
+Weather
+ Traffic
+(c) Time Series Foundation Models
+Healthcare
+Finance
+Foundation Models
+! Textual Out.
+Energy
+! Temporal Out.
+Industry
+! Textual Out.
+Time Series
+Customized 
+Tokenizer
+Option
+Envision Data
+Prompt Manager
+❄Large Language Models
+! Temporal Out.
+(b) Prompt-based
+Figure 6:A taxonomy of LTSMs.LLM-based methods:These
+methods leverage pre-trained LLMs. Time series data is first
+converted into a token format that LLMs can understand, via
+techniques like patching (for tuning-based methods) or textual
+prompts (for prompt-based methods). The LLM is then used
+to perform the time series task without being retrained from
+scratch.Time series foundation models:These are foundation
+models specifically designed for and pre-trained from the
+ground up on large-scale, diverse time series corpora from
+various domains (e.g., energy, finance, healthcare). They learn
+universal temporal representations directly from numerical
+data.
+tasks,and(b)Timeseriesfoundationmodels,whicharepre-
+trained from scratch on large time series data.
+5.4.1. LLM-based Methods
+LLM-basedmethodsadaptpre-trainedlanguagemodels
+to time series tasks by converting numerical sequences into
+tokenrepresentationscompatiblewiththeLLM.Whilethese
+approaches aim to harness the powerful sequence modeling
+capabilities demonstrated by LLMs on textual data, their
+effectiveness and necessity for numerical time series tasks,
+particularly forecasting, are subjects of ongoing debate. Re-
+cent critical evaluations, such as Tan et al. [133], suggest
+that several popular LLM-based forecasting methods may
+notoffersignificantperformanceimprovementsoversimpler
+baselines or even models where the LLM component is
+removed. These studies indicate that observed gains might
+originate from other architectural elements like input en-
+coders (e.g., patching), while the LLM itself introduces
+substantial computational overhead without commensurate
+benefits in standard forecasting benchmarks [133]. Conse-
+quently, the value proposition of adapting LLMs designed
+forlanguagetoinherentlydifferentnumericalsequencedata
+remains an active research question. These methods can be
+further classified into fine-tuning/adapter-based approaches
+and prompt-based approaches.
+Fine-tuning or adapter-based approaches preserve the
+general representation power of LLMs while adapting them
+to time series tasks through task-specific training or light-
+weightparameterupdates.GPT4TS[181]investigateslever-
+aging pre-trained language models to build a universal
+framework for time series analysis, enabling strong cross-
+task generalization without domain-specific fine-tuning.
+Time-LLM [65] introduces specialized input formats that
+convert time series into token sequences interpretable by
+LLMs,enhancingmodeladaptability.Moirai[149]employs
+a unified training framework for diverse time series types,
+X. Wu et al.:Preprint submitted to ElsevierPage 10 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+Table 3
+Comparison between three classification methods for large-scale modeling of time series. Models are grouped into two principal
+categories: LLM-based methods that adapt LLMs to time series tasks (either via prompting or via fine-tuning / adapter tuning),
+and time series foundation models that are trained from scratch or primarily pre-trained on large time series corpora. Missing
+Support refers to the ability to handle missing data by imputing or preprocessing it before feeding it into a model. Flexible
+Distribution is a qualitative classification rather than a quantitative measure, focusing on probabilistic predictions rather than just
+point estimates. “-” indicates unknown. E, D, and E-D denote encoder-only, decoder-only, and encoder–decoder architectures,
+respectively.
+Category Model Venue Open-
+source
+Architec-
+tures
+Zero-
+shot
+Missing
+Support
+Flexible
+Distribution
+Trainable
+Token
+Trainable
+Parameter
+LLM-based
+methods
+GPT4TS [181] NeurIPS ’23✓E✓ ✓ ✓- 84M
+TransferKF [117] EACL ’23✓E✓ ✗ ✗- -
+LLMTIME [53] NeurIPS ’23✓E✓ ✓ ✓- -
+Time-LLM [65] ICLR ’24✓E-D✓ ✗ ✗7B -
+Moirai [149] ICML ’24✓E✓ ✓ ✓150B 300M
+LLM4TS [10] NeurIPS ’24✗E✓ ✗- 3.4M -
+ETP [80] ICASSP ’24✗E✓ ✗ ✗- -
+ChatTime [139] AAAI ’25✓E✓ ✓ ✗1B 350M
+TableTime [141] CIKM ’25✓E✓ ✗ ✗- -
+CALF [83] AAAI ’25✓E-D✓ ✗ ✗- -
+Time series
+foundation models
+PatchTST [106] ICLR ’23✓E✗ ✗ ✗20M -
+ForecastPFN [23] NeurIPS ’23✓E✓ ✓ ✓- -
+Jolt [7] NeurIPS ’23✗E✗ ✗ ✗- -
+CloudOps [148] ArXiv ’23✓E-D✓ ✗ ✗- 85.1M
+TimeGPT-1 [47] ArXiv ’23✗E-D✓ ✓ ✗100B -
+Lag-Llama [120] NeurIPS ’23✓D✓ ✗ ✗- 3M
+GTT [34] CIKM ’24✓E✓ ✓ ✗200M 7M
+MOMENT [52] ICML ’24✓E✓ ✓ ✓100B 300M
+Timer [86] ICML ’24✓D✓ ✓ ✓50B 50M
+TimesFM [15] ICML ’24✓D✓ ✗ ✗3T 200M
+Chronos [3] TMLR ’24✓E-D✓ ✓ ✓25B 700M
+TTMs [29] NeurIPS ’24✓D✓ ✗- 5M -
+TimeRAF [166] TKDE ’25✗E✓ ✗ ✗- 1M
+whileLLM4TS[10]alignsdatadistributionsacrossmultiple
+domains to reinforce robustness. ChatTime [139] integrates
+multiple modalities into a unified time series foundation,
+allowing LLMs to handle a wide range of forecasting
+tasks.CALF[83]appliescross-modalfine-tuningtoconnect
+numerical and textual information, further improving gen-
+eralization across tasks. TransferKF [117] investigates the
+useoflanguagemodelsforcardiovasculardiseasedetection,
+demonstrating successful knowledge transfer from textual
+to temporal domains. ETP [80] jointly pre-trains on ECG
+signals and textual data, enhancing the LLM’s ability to
+process both natural language and time series signals.
+Prompt-based methods exploit the LLM’s inherent rea-
+soning and knowledge capabilities without altering the
+model parameters. LLMTIME [53] achieves competitive
+zero-shot forecasting by reformulating time series problems
+into textual prompts. TableTime [141] transforms time se-
+ries classificationinto table-understanding tasks,leveraging
+existing tabular reasoning capabilities to generalize across
+domains.
+5.4.2. Time Series Foundation Models
+Time series foundation models are designed and pre-
+trained specifically on time series corpora, learning univer-
+sal temporal patterns directly from numerical data. Unlike
+LLM-based methods, these models do not rely on textual
+pre-training and instead capture domain-agnostic temporal
+dynamics from scratch.
+PatchTST [106] uses an encoder-only architecture to
+learn time series representations for forecasting tasks. Fore-
+castPFN [23] demonstrates the effectiveness of large-scale
+syntheticpre-training.Jolt[7]highlightschallengesinachiev-
+ing robust zero-shot generalization, emphasizing the need
+for architecture and data scale considerations. TimeGPT-
+1 [47] pre-trains on multi-domain time series datasets,
+enabling robust cross-task transfer. TTMs [29] employ a
+lightweight hybrid architecture combined with large-scale
+pre-training to achieve efficient zero-shot or few-shot mul-
+tivariate time series forecasting while maintaining high
+accuracy. GTT [34] is an encoder-only model designed
+for zero-shot multivariate forecasting, demonstrating strong
+generalization to OOD data. CloudOps [148] pretrains on
+cloud operations time series, demonstrating robust predic-
+tions under OOD conditions such as sudden anomalies or
+X. Wu et al.:Preprint submitted to ElsevierPage 11 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+Table 4
+Comparison of Extrinsic and Intrinsic OOD Evaluation. Com-
+parison of Extrinsic and Intrinsic OOD Evaluation. The green
+check mark (✓) indicates that the specified data or labels are
+available, while the red mark (✗) indicates they are unavailable.
+Dimension Extrinsic OOD Evaluation IntrinsicOOD EvaluationVerifiable Speculative
+OOD test data✓ ✓ ✗
+Label availability✓ ✗-
+Evaluation basis True labels Uncertainty Internal features
+system changes. MOMENT [52] is pre-trained on multi-
+domain data for forecasting, classification, and anomaly
+detection tasks. Lag-Llama [120] extends time series mod-
+eling by integrating autoregressive and sequence-modeling
+capabilities.Timer[86]exploresGPT-styletransformersfor
+temporal modeling, while TimesFM [15] adopts a decoder-
+onlyarchitectureoptimizedforcomputationalefficiencyand
+adaptabilitytonon-stationaryseries.Chronos[3]introduces
+the concept of a time series language, learning universal
+temporal patterns to enable generalization across diverse
+domains.
+6. OOD Evaluation
+OOD evaluation aims to quantify a model’s generaliza-
+tion ability under unknown data distributions. Based on the
+completeness of the evaluation data, existing approaches
+can be divided into two categories: extrinsic evaluation and
+intrinsic evaluation. We summarize their differences from
+OOD assessment in Table 4. These two complementary
+approaches form a comprehensive evaluation framework
+spanning data to model.
+6.1. Extrinsic OOD Evaluation
+Extrinsic evaluation constructs or gathers explicit OOD
+test data to assess the model’s generalization performance
+directly. According to the source and labeling status of the
+test data, extrinsic evaluation can be further subdivided into
+verifiable and speculative assessments. Table 5 provides
+a detailed breakdown of the categories of Extrinsic OOD
+Evaluation and their corresponding datasets.
+6.1.1. Verifiable OOD Evaluation
+Verifiable OOD evaluation measures a model’s OOD
+generalization performance on labeled test datasets across
+different time points. Although assessing models on OOD
+datasets seems intuitive, ensuring reliable and reproducible
+evaluation outcomes requires the design of rigorous proto-
+cols. These protocols should specify how distribution shifts
+areinduced,howdataenvironmentsarepartitioned,andhow
+fairnessismaintainedunderdifferenttestingconditions.For
+instance, Meng et al. [97, 98] employ stable explanation
+methods to validate model performance in various data
+environments and provide quantitative metrics and visu-
+alizations, enhancing transparency and verifiability in the
+evaluationprocess.Inaddition,someresearchers[75,88]in-
+troduce causal modeling and information bottleneck strate-
+gies, which help reveal how latent factors affect a model’s
+OOD performance, thereby adding interpretability to the
+evaluation. Furthermore, drawing on research on capturing
+spatiotemporalinvarianceandmulti-scalecorrelations[182,
+18, 6] offers deeper insights into how models behave under
+real-world distribution shifts.
+6.1.2. Speculative OOD Evaluation
+Inreal-worldscenarios,obtaininglabeledOODtestdata
+is often highly challenging. Consequently, researchers typi-
+callyrelyonunlabeledtestdatatoassessmodelapplicability
+or identify the optimal model. In this context, speculative
+OOD evaluation emerges as an effective strategy. Various
+methods have been explored and adopted to mitigate the
+lack of labels for OOD test data, including synthetic data
+generation[103],pseudo-labelinference[154],anddynamic
+test customization at the inference stage [140]. Synthetic
+data is a common OOD evaluation strategy to simulate
+model behavior under complex conditions. For instance,
+Narwariya et al. [104] leverage the PowerTAC simulator to
+generateelectricityconsumptiondataunderdifferentpricing
+strategies,thusexaminingmodelrobustnesswithindynamic
+market environments. Similarly, Yuan et al. [163] employ
+domain-mapping techniques to convert desktop-based ges-
+turedataintovirtualrealitygesturedata,therebyalleviating
+the shortage of labeled VR datasets and providing a new
+source for OOD evaluation. When labels are unavailable,
+pseudo-label generation offers another effective approach
+for OOD evaluation. Tie et al. [154] propose the In-N-Out
+framework,whichemploysanauxiliary-information-guided
+self-training mechanism to produce pseudo-labels and opti-
+mize model adaptability. Dynamic inference strategies fur-
+nish real-time adaptability solutions for OOD evaluation.
+For example, Wang et al. [140] develop the SMORE frame-
+work,whichleverageshyperdimensionaldomainadaptation
+at inference time to adjust a multi-sensor time series clas-
+sification model dynamically. The model can quickly adapt
+to sensor distribution shifts during testing by exploiting a
+similarity-basedfeaturereorganizationmechanism.Further-
+more, liquid neural networks [9], which can modify their
+parameters in real-time, complement generative approaches
+to form a complete pipeline.
+6.2. Intrinsic OOD Evaluation
+Intrinsic OOD evaluation refers to inferring a model’s
+potential generalization capability by analyzing its intrinsic
+properties when test datasets are unavailable. Current re-
+search has extensively investigated critical characteristics,
+including distributional robustness [92, 134, 35], smooth-
+ness [8, 171], and invariance [81, 63], which fundamentally
+govern model generalization and enhance performance on
+unseen data. Distributional robustness ensures stable and
+reliable predictions under distribution shifts. For instance,
+Toninetal.[136]validatedtheeffectivenessofdistributional
+robustness-based methods through similarity metrics and
+energyfunctionperspectives,respectively.Meanwhile,Luet
+X. Wu et al.:Preprint submitted to ElsevierPage 12 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+Table 5
+Extrinsic OOD Evaluation Type.
+Types Methods Datasets Types Methods Datasets
+Verifiable SLIME-MTS [97] UEA Verifiable TCVAE [59] PEMS-SF; Electricity;
+Solar-Energy; COVID-19;
+PeMSD7(M); METR-LA
+Verifiable ST-Norm [62] METR-LA; Beijing Air Quality Verifiable INNT [20] ETT; Weather; Traffic;
+Electricity
+Verifiable Causal-HMM [75] In-house data on PPA Verifiable DIDA [175] COLLAB;Yelp;Transaction
+Verifiable TimeX++ [88] UCR Speculative PE-Att [104] Generating simulated data
+Verifiable CauSTG [182] SIP; METR-LA; KnowAir; Electricity Speculative LNN [9] Generating data
+Verifiable SCNN [18] Traffic; Solar-energy; Electricity; Exchange-rate Speculative VRStrokeOOD[163] Generating unlabeled data
+Verifiable MSGNet [6] Flight; Weather; ETT; Exchange-Rate; Electricity Speculative ACGAN [3] Unknown attack data
+Verifiable MetaEformer [64] CBW;ECW;ECL;Traffic Speculative SBO [103] Generating unlabeled data
+Verifiable FEDformer [180] ETT; Electricity; Exchange; Traffic; ILI Speculative In-N-Out [154] Generating pseudo-labels
+Verifiable DeCau [87] NYC Taxi; Beijing Trajectory Speculative SMORE [140] Unlabeled USC-HAD
+Verifiable Cedar [19] Favorita; US-traffic; Stock-volume Speculative Cedar [19] Generating data
+Note: For methods using duplicate datasets, only representative datasets are listed.
+al. [91] established a unified framework to directly quantify
+model responses to OOD data, while [118] demonstrated
+enhancedadaptabilitytodistributionshiftsviatargeteddata
+augmentation.Forexample,[8]proposedcontinuoustempo-
+raldomaingeneralizationbycapturingthesmoothtemporal
+evolution of model outputs to predict their performance on
+unseendata,whereas[153]furtherexploredhownormaliza-
+tion strategies achieve sustained smooth adaptation against
+temporal drift. Invariance-oriented approaches focus on ex-
+tracting core features insensitive to external disturbances,
+thereby maintaining high performance under OOD scenar-
+ios. Specifically, [63] and [35] employed causal inference
+and causal representation learning to disentangle confound-
+ing factors, while [111] utilized contrastive learning for
+feature decoupling to reinforce invariant internal represen-
+tations. Notably, although more challenging in the absence
+of test data, this intrinsic evaluation paradigm provides
+deeper insights into the essence of OOD generalization. It
+compels models to concentrate on relevant features while
+maintaining stable and accurate predictions across diverse
+OOD scenarios.
+7. Applications
+This section explores applications of TS-OOG across
+multiple domains, highlighting the urgent need for high
+generalization capacity in each, as shown in Fig. 7. As data
+collectionenvironmentsbecomeincreasinglycomplex,data
+from various domains often exhibit distribution shifts due
+to external factors. Consequently, developing robust and
+adaptable models across domains has become paramount.
+1) Transportation.In the transportation, autonomous
+driving systems and smart city infrastructures rely on time
+series data from various sensors, such as cameras and
+radar. Data gathered by autonomous vehicles often undergo
+significant distribution shifts due to weather conditions,
+lightingvariations,androadsurfacechanges[172,9].Thus,
+Researchers focus on real-time correction of distributional
+shifts to ensure correct decision-making under extreme
+conditions [51]. Meanwhile, the multitude of sensors used
+in smart cities (e.g., traffic flow monitoring, public facil-
+ities, environmental detection) generate data that, when
+TS-OOG
+Applications
+Transportation
+Autonomous driving e.g. LNNs [9]/ [172] / [51].
+Smart city e.g. TSModel [174] / [36] / [158].
+Environment
+Air quality e.g. DAQFF [25].
+Remote sensing e.g. AQNet [125].
+Energy consumption e.g. PE-Att [104] / [41].
+Public health
+Drug discovery e.g. EvoS [153].
+Mental health e.g. EEG-ECG [160].
+Public safety Cybersecurity e.g. AFFAR [115].
+Others
+Robust e.g. FOIL [81].
+Finance e.g. [137].
+Fault diagnosis e.g. Deep ensembles [57].
+Human activity
+recognition e.g. DTE [126]/ [163].
+Figure 7:Several applications of TS-OOG.
+effectively integrated via TS-OOG techniques, can sub-
+stantially improve the intelligence of urban management
+[36, 174, 158]. In transportation, demand for data distri-
+bution–agnostic solutions extends to real-time decision-
+making and large-scale data integration and management.
+2) Environment.Air quality data often display dynamic
+characteristics influenced by seasonal variations, pollution
+events, and meteorological fluctuations [25]. In contrast,
+remote sensing data exhibit inconsistencies due to differ-
+ences in collection devices, observation angles, and geo-
+graphiclocations[125].Likewise,energyconsumptiondata
+are affected by various factors such as economic activity,
+climate variability, and policy interventions, making their
+time series patterns complex and volatile [104]. To effec-
+tively capture these evolving dynamics, researchers employ
+TS-OOG methods to model data trends, enhancing pre-
+dictive accuracy and stability in environmental monitoring
+and management [41]. This highlights the importance of
+strong generalization capacity in addressing the challenges
+of highly variable environmental data.
+3) Public Health.TS-OOG also proves advantageous
+in public health. During AI-assisted drug discovery, abun-
+dant molecular dynamics simulations, experimental data,
+X. Wu et al.:Preprint submitted to ElsevierPage 13 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+and clinical trial results undergo distribution shifts due to
+varying experimental conditions and individual patient dif-
+ferences. TS-OOG methodologies enable models to main-
+tain high consistency and predictive accuracy across these
+diverse experimental settings, expediting drug development
+[153]. Additionally, psychological health monitoring de-
+pends on physiological and behavioral data, which can dif-
+fer considerably among different populations and contexts.
+Constructing diagnostic systems capable of handling distri-
+butional shifts allows earlier detection of potential mental
+health issues. For instance, Yang et al. [160] integrate EEG
+and ECG data to achieve robust generalization in epilepsy
+detection. In public health, addressing distributional shifts
+is critical for accurate diagnosis and prediction.
+4) Public Safety.System logs and network traffic data
+in cybersecurity often exhibit anomalous patterns under
+novelattacks.Moreover,humanactivityrecognitionsystems
+frequently rely on temporal data collected from wearable or
+surveillance devices; such data are easily affected by indi-
+vidual variability and environmental factors, leading to dis-
+tributional shifts [115]. Researchers are, therefore, actively
+pursuingcross-userandcross-scenariomodelingmethodsto
+achieve stable recognition. These applications demonstrate
+how OOD generalization methods can effectively mitigate
+challenges posed by data changes, thereby strengthening
+public safety.
+5) Others.It is worth noting that TS-OOG techniques
+exhibit wide-ranging potential in other areas. In finance, for
+instance,stockprices,tradingvolumes,andmacroeconomic
+indicators are inherently non-stationary, heavily influenced
+by regulatory changes, market sentiment, and external eco-
+nomic environments. OOD generalization can help finan-
+cial models adapt to these dynamic shifts, offering more
+reliable data support for market prediction, risk manage-
+ment, and anomaly detection [137] Similarly, for industrial
+equipmentfaultdiagnostics[57],OODgeneralizationshows
+promise in anomaly detection and preventive strategies. By
+continuously exploring and applying TS-OOG techniques
+across diverse domains, systems achieve higher robustness
+under extreme conditions and more trustworthy data-driven
+decision-making.
+8. Challenges and Future Directions
+This section discusses several challenges and future di-
+rections for TS-OOG.
+1) Dynamic Distribution Shifts and Continual Adapta-
+tion Mechanisms.In open and dynamic environments, ma-
+chinelearningsystemsshouldeffectivelyhandlecontinuous
+changes in data distributions, which primarily manifest as
+covariateshiftandconceptdrift[46,43].Theseshiftsleadto
+degradation in model prediction accuracy, where traditional
+batch training methods fail to capture gradual changes in
+datastreamsandmaycausecriticaldecisionfailuresinhigh-
+stakes applications. Current research focuses on construct-
+ingcognitiveclosed-loopsystemsthatenhancemodeladapt-
+ability through dynamic detection [16, 24], continual adap-
+tation [113, 70], and trustworthiness verification [57, 17].
+Future investigations should prioritize the optimization of
+onlinealgorithmsforefficientshiftidentificationundercon-
+strained computational resources, establish task sequence
+knowledge evaluation frameworks to quantify catastrophic
+forgettingeffectsincontinuallearningandderivegeneraliza-
+tion error bounds in dynamic environments to provide theo-
+retical foundations for system design. As machine learning
+systemsprogressivelyadapttoenvironmentalfeedback,they
+will achieve self-evolution and synergistic development in
+dynamic environments.
+2)ConstructingRobustInvariantRepresentations.Time
+series data are often influenced by seasonality, trends, and
+abruptevents,makingitchallengingtocapturecross-period
+andcross-domaininvariantinformation[151,28].Futurere-
+search may focus on feature-separation strategies grounded
+in decoupling, causal inference, and the information bottle-
+neckprinciple,therebyisolatingstablepatternswhileadapt-
+ing to distribution shifts [167, 61]. For instance, multi-scale
+decompositioncanbeusedtomodelshort-termcyclicalfluc-
+tuationsandlong-termtrends[129].Atthesametime,causal
+graphs combined with adversarial training can suppress
+non-essential confounding variables; both approaches help
+models adapt to distribution shifts. Developing invariant
+representations will provide a solid theoretical and method-
+ological foundation to enhance generalization in unfamiliar
+environments.
+3) Multimodal Unified LTSMs.Existing time series
+models often struggle in zero-shot or few-shot scenarios
+withOODgeneralization,encounteringbottlenecksincross-
+domain knowledge transfer, limited interpretability, and
+insufficient robustness [99, 45]. A promising direction is
+to combine large-scale multimodal pre-training, task refor-
+mulation, and model reprogramming to construct a unified
+large-scale time series modeling framework [131]. Such
+a framework can deliver efficient generalization and in-
+depth analytics across finance, healthcare, and industrial
+domains by incorporating domain adaptation mechanisms.
+Developing a multimodal unified LTSM will establish a
+strong technical foundation for intelligent decision-making
+andautomatedsystemsinvariousindustries,therebydriving
+a new wave of growth in artificial intelligence applications.
+4) Uncertainty Quantification and Benchmark OOD
+Evaluation for Time Series.Building a comprehensive,
+dynamic, and adaptive OOD evaluation system requires
+accurately quantifying model uncertainty while thoroughly
+assessing OOD performance in time series data [169, 79].
+Key challenges include limited data coverage and evolv-
+ing distributions. Insufficient data diversity compromises
+model generalization in noisy or extreme scenarios [102].
+In contrast, continuous changes in data and business re-
+quirements call for real-time monitoring and ongoing opti-
+mization of evaluation procedures. Moreover, the absence
+X. Wu et al.:Preprint submitted to ElsevierPage 14 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+of standardized, interpretable evaluation metrics hinders
+effective model improvement, and difficulties associated
+with collecting regulatory-compliant. Possible solutions in-
+clude constructing layered, multimodal datasets to enhance
+coverage and diversity, implementing real-time distribu-
+tion monitoring and online learning for continual updates,
+and establishing interpretable multidimensional metrics to
+support diagnostic and visualization needs. Ultimately, we
+view the development of a unified framework that enables
+cross-platformandcross-modelintegrationwhilecombining
+uncertainty quantification with time series OOD evaluation
+as both necessary and feasible.
+5) Explainable AI for TS-OOG.Explainability is cru-
+cial for enhancing the transparency, trustworthiness, and
+accountability of AI systems, particularly in high-risk areas
+such as healthcare [135] and autonomous driving [100].
+As AI applications expand, balancing model robustness
+and explainability in dynamic environments has become
+increasinglyurgent[138,14,4].Whiledeeplearningmodels
+excel at capturing temporal dependencies and delivering
+high predictive accuracy, their decision-making processes
+oftenlacktransparencyinOODgeneralization,undermining
+trust in high-stakes scenarios [76, 107]. Furthermore, to en-
+suretransparentandsecuredecision-making,developersand
+domain experts must thoroughly examine and understand
+such models before deployment. Therefore, future research
+and applications should delve into these models’ internal
+evolutionanddecisionlogicindynamictime-seriescontexts
+whiledevisingcontinuallearningstrategiesthatupholdper-
+formance and interpretability. We can foster the real-world
+implementation of explainable AI in complex and evolving
+environments by developing lightweight, robust time series
+analysis frameworks that integrate domain knowledge.
+9. Conclusion
+This paper provides a comprehensive review of the cur-
+rent state of research on TS-OOG. From data distribution
+and representation learning to OOD evaluation, we have
+summarized the fundamental ideas, technical implemen-
+tations, and applications of key methodologies while ex-
+amining the challenges and future directions in this area.
+Overall,developingrobustinvariantrepresentations,unified
+multimodal large-scale models, and robust OOD evaluation
+frameworkswillbeinstrumentalinadvancingthisfield.This
+survey will offer systematic theoretical guidance andpracti-
+calreferencesforresearchers,facilitatetheevolutionoftime
+series analysis toward more robust and interpretable next-
+generation systems, and ultimately enable the construction
+of highly generalizable time series models under complex
+real-world conditions.
+References
+[1] Agarwal, S., Fridovich-Keil, D., Chinchali, S.P., 2023. Robust
+forecasting for robotic control: A game-theoretic approach, in: Pro-
+ceedingsofthe40thIEEEInternationalConferenceonRoboticsand
+Automation, pp. 5566–5573. doi:10.1109/ICRA48891.2023.10160721.
+[2] Alimisis,P.,Mademlis,I.,Radoglou-Grammatikis,P.,Sarigiannidis,
+P., Papadopoulos, G.T., 2025. Advances in diffusion models for
+image data augmentation: A review of methods, models, evaluation
+metricsandfutureresearchdirections. ArtificialIntelligenceReview
+58, 112. doi:10.1007/s10462-025-11116-x.
+[3] Ansari,A.F.,Stella,L.,Turkmen,C.,Zhang,X.,Mercado,P.,Shen,
+H., Shchur, O., Rangapuram, S.S., Pineda Arango, S., Kapoor, S.,
+Zschiegner, J., Maddix, D.C., Mahoney, M.W., Torkkola, K., Gor-
+don Wilson, A., Bohlke-Schneider, M., Wang, Y., 2024. Chronos:
+Learning the language of time series. Transactions on Ma-
+chine Learning Research URL:https://openreview.net/forum?id=
+gerNCVqqtR.
+[4] Atzmueller, M., Fürnkranz, J., Kliegr, T., Schmid, U., 2024. Ex-
+plainable and interpretable machine learning and data mining. Data
+Mining and Knowledge Discovery 38, 2571–2595. doi:10.1007/
+s10618-024-01041-y.
+[5] Bennett, S., Clarkson, J., 2022. Time series prediction under distri-
+butionshiftusingdifferentiableforgetting,in:ICML2022Workshop
+on Principles of Distribution Shift. doi:10.48550/arXiv.2207.11486.
+[6] Cai, W., Liang, Y., Liu, X., Feng, J., Wu, Y., 2024a. Msgnet:
+learning multi-scale inter-series correlations for multivariate time
+series forecasting, in: Proceedings of the 38th AAAI Conference on
+Artificial Intelligence, pp. 11141–11149. doi:10.1609/aaai.v38i10.
+28991.
+[7] Cai,Y.,Goswami,M.,Choudhry,A.,Srinivasan,A.,Dubrawski,A.,
+2023. Jolt: Jointly learned representations of language and time-
+series, in: Proceedings of the 1st Workshop on Deep Generative
+Models for Health at NeurIPS 20233. URL:https://openreview.
+net/forum?id=UVF1AMBj9u.
+[8] Cai, Z., Bai, G., Jiang, R., Song, X., Zhao, L., 2024b. Continuous
+temporal domain generalization, in: Proceedings of the 38th In-
+ternational Conference on Neural Information Processing Systems.
+doi:10.5555/3737916.3741980.
+[9] Chahine,M.,Hasani,R.,Kao,P.,Ray,A.,Shubert,R.,Lechner,M.,
+Amini,A.,Rus,D.,2023.Robustflightnavigationoutofdistribution
+with liquid neural networks. Science Robotics 8, eadc8892. doi:10.
+1126/scirobotics.adc8892.
+[10] Chang, C., Wang, W.Y., Peng, W.C., Chen, T.F., Samtani, S., 2024.
+Align and fine-tune: Enhancing LLMs for time-series forecasting,
+in: NeurIPS Workshop on Time Series in the Age of Large Models.
+URL:https://openreview.net/forum?id=AaRCmJieG4.
+[11] Chen, M., Shen, L., Fu, H., Li, Z., Sun, J., Liu, C., 2024. Cali-
+bration of time-series forecasting: Detecting and adapting context-
+drivendistributionshift,in:Proceedingsofthe30thACMSIGKDD
+ConferenceonKnowledgeDiscoveryandDataMining,p.341–352.
+doi:10.1145/3637528.3671926.
+[12] Cohen, L., Avrahami-Bakish, G., Last, M., Kandel, A., Kipersztok,
+O.,2008. Real-timedataminingofnon-stationarydatastreamsfrom
+sensor networks. Information Fusion 9, 344–353. doi:10.1016/j.
+inffus.2005.05.005.
+[13] Cubuk, E.D., Zoph, B., Mané, D., Vasudevan, V., Le, Q.V., 2019.
+Autoaugment: Learning augmentation strategies from data, in: Pro-
+ceedings of the 32nd IEEE/CVF Conference on Computer Vision
+andPatternRecognition,pp.113–123. doi:10.1109/CVPR.2019.00020.
+[14] Daniel, E., Deborah, U., Anayo, C., Pamela, E., Ngozi, F., 2025.
+Recent emerging techniques in explainable artificial intelligence to
+enhancetheinterpretableandunderstandingofaimodelsforhuman.
+Neural Processing Letters 57, 16. doi:10.1007/s11063-025-11732-2.
+[15] Das, A., Kong, W., Sen, R., Zhou, Y., 2024. A decoder-only
+foundation model for time-series forecasting, in: Proceedings of the
+41st International Conference on Machine Learning. doi:10.5555/
+3692070.3692474.
+[16] De Lange, M., Aljundi, R., Masana, M., Parisot, S., Jia, X.,
+Leonardis, A., Slabaugh, G., Tuytelaars, T., 2021. A continual
+learning survey: Defying forgetting in classification tasks. IEEE
+Transactions on Pattern Analysis and Machine Intelligence 44,
+3366–3385. doi:10.1109/TPAMI.2021.3057446.
+X. Wu et al.:Preprint submitted to ElsevierPage 15 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+[17] Deng, A., Li, S., Xiong, M., Chen, Z., Hooi, B., 2022. Trust, but
+verify: Using self-supervised probing to improve trustworthiness,
+in: Computer Vision - ECCV 2022: 17th European Conference,
+Tel Aviv, Israel, October 23–27, 2022, Proceedings, Part XIII, p.
+361–377. doi:10.1007/978-3-031-19778-9_21.
+[18] Deng, J., Chen, X., Jiang, R., Yin, D., Yang, Y., Song, X., Tsang,
+I.W., 2024a. Disentangling structured components: Towards adap-
+tive, interpretable and scalable time series forecasting. IEEE Trans-
+actionsonKnowledgeandDataEngineering36,3783–3800. doi:10.
+1109/TKDE.2024.3371931.
+[19] Deng, S., Sprangers, O., Li, M., Schelter, S., de Rijke, M., 2024b.
+Domaingeneralizationintimeseriesforecasting.ACMTransactions
+on Knowledge Discovery from Data 18. doi:10.1145/3643035.
+[20] Deng,Z.,Wu,Z.,Su,L.,Wu,Y.,Zheng,Q.,.Alleviatingdistribution
+shift in time series forecasting with an invertible neural network
+transformation, in: 2025 International Conference on Intelligent
+Computing. URL:http://poster-openaccess.com/files/ICIC2025/
+3586.pdf.
+[21] Di Martino, F., Delmastro, F., 2023. Explainable ai for clinical
+and remote health applications: a survey on tabular and time series
+data. Artificial Intelligence Review 56, 5261–5315. doi:10.1007/
+s10462-022-10304-3.
+[22] Dong, Y., Wu, J., . Rethinking adam for time series forecasting: A
+simple heuristic to improve optimization under distribution shifts.
+Available at SSRN 5570331 doi:10.2139/ssrn.5570331.
+[23] Dooley, S., Khurana, G.S., Mohapatra, C., Naidu, S., White, C.,
+2023. Forecastpfn: synthetically-trained zero-shot forecasting, in:
+Proceedings of the 37th International Conference on Neural Infor-
+mation Processing Systems. doi:10.5555/3666122.3666234.
+[24] Doshi,K.,Yilmaz,Y.,2022. Rethinkingvideoanomalydetection-a
+continuallearningapproach,in:Proceedingsofthe22ndIEEE/CVF
+Winter Conference on Applications of Computer Vision, pp. 3036–
+3045. doi:10.1109/WACV51458.2022.00309.
+[25] Du, S., Li, T., Yang, Y., Horng, S.J., 2021. Deep air quality fore-
+casting using hybrid deep learning framework. IEEE Transactions
+on Knowledge and Data Engineering 33, 2412–2424. doi:10.1109/
+TKDE.2019.2954510.
+[26] Du,S.,Zhang,J.,Wang,Y.,Li,Z.,2024. Integrationofcomputervi-
+sionandiotintoanautomaticdrivingassistancesystemfor“electric
+vehicles”. IEEE Transactions on Industrial Informatics 20, 4765–
+4772. doi:10.1109/TII.2023.3326546.
+[27] Duan, W., He, X., Zhou, L., Thiele, L., Rao, H., 2023. Combating
+distribution shift for accurate time series forecasting via hypernet-
+works,in:2022IEEE28thInternationalConferenceonParalleland
+Distributed System, pp. 900–907. doi:10.1109/ICPADS56603.2022.
+00121.
+[28] Dudek,G.,2023.Std:Aseasonal-trend-dispersiondecompositionof
+timeseries. IEEETransactionsonKnowledgeandDataEngineering
+35, 10339–10350. doi:10.1109/TKDE.2023.3268125.
+[29] Ekambaram, V., Jati, A., Dayama, P., Mukherjee, S., Nguyen, N.H.,
+Gifford, W.M., Reddy, C., Kalagnanam, J., 2024. Tiny time mixers
+(ttms): fast pre-trained models for enhanced zero/few-shot forecast-
+ing of multivariate time series, in: Proceedings of the 38th Inter-
+national Conference on Neural Information Processing Systems.
+doi:10.5555/3737916.3740275.
+[30] Ekambaram, V., Jati, A., Nguyen, N., Sinthong, P., Kalagnanam,
+J., 2023. Tsmixer: Lightweight mlp-mixer model for multivariate
+time series forecasting, in: Proceedings of the 29th ACM SIGKDD
+ConferenceonKnowledgeDiscoveryandDataMining,p.459–469.
+doi:10.1145/3580305.3599533.
+[31] Fan,W.,Fei,J.,Han,J.,Lian,J.,Ye,H.,Song,X.,Lv,X.,Yi,K.,Li,
+M., 2025a. Medvia: Empowering medical time series classification
+with vision augmentation and multimodal fusion. Information
+Fusion , 103659doi:10.1016/j.inffus.2025.103659.
+[32] Fan, W., Wang, P., Wang, D., Wang, D., Zhou, Y., Fu, Y., 2023.
+Dish-ts: a general paradigm for alleviating distribution shift in time
+series forecasting, in: Proceedings of the 37th AAAI Conference on
+Artificial Intelligence. doi:10.1609/aaai.v37i6.25914.
+[33] Fan, W., Zheng, S., Wang, P., Xie, R., Yi, K., Zhang, Q., Bian,
+J., Fu, Y., 2025b. In-flow: Instance normalization flow for non-
+stationary time series forecasting, in: Proceedings of the 31st ACM
+SIGKDD Conference on Knowledge Discovery and Data Mining
+V.1, p. 295–306. doi:10.1145/3690624.3709260.
+[34] Feng, C., Huang, L., Krompass, D., 2024a. General time trans-
+former:anencoder-onlyfoundationmodelforzero-shotmultivariate
+time series forecasting, in: Proceedings of the 33rd ACM Interna-
+tional Conference on Information and Knowledge Management, p.
+3757–3761. doi:10.1145/3627673.3679931.
+[35] Feng, X., Fan, D., Jiang, S., Zhang, J., Guo, B., Ding, X., Hu, D.,
+Jiang, Y., 2024b. A causal representation learning based model
+for time series prediction under external interference. Information
+Sciences 663, 120270. doi:10.1016/j.ins.2024.120270.
+[36] Fernandez, V., Pérez, V., 2024. A new approach to interoperability
+withinthesmartcitybasedontimeseries-embeddedadaptivetraffic
+prediction modelling. Networks and Spatial Economics -, 1–16.
+doi:10.1007/s11067-024-09662-y.
+[37] Ferrari, G., Martalò, M., Abrardo, A., 2014. Information fusion in
+wirelesssensornetworkswithsourcecorrelation.Informationfusion
+15, 80–89. doi:10.1016/j.inffus.2012.09.001.
+[38] Fischer, T., Krauss, C., 2018. Deep learning with long short-term
+memorynetworksforfinancialmarketpredictions.EuropeanJournal
+ofOperationalResearch270,654–669. doi:10.1016/j.ejor.2017.11.
+054.
+[39] Florez,A.,Rodriguez-Moreno,I.,Artetxe,A.,Olaizola,I.G.,Sierra,
+B., 2023. Catsight, a direct path to proper multi-variate time series
+changedetection:perceivingaconceptdriftthroughcommonspatial
+pattern. InternationalJournalofMachineLearningandCybernetics
+14, 2925–2944. doi:10.1007/s13042-023-01810-z.
+[40] Forman, G., 2006. Tackling concept drift by temporal inductive
+transfer, in: Proceedings of the 29th Annual International ACM
+SIGIR Conference on Research and Development in Information
+Retrieval, p. 252–259. doi:10.1145/1148170.1148216.
+[41] Fu, Y., Zhu, Z., Liu, L., Zhan, W., He, T., Shen, H., Zhao, J., Liu,
+Y.,Zhang,H.,Liu,Z.,2024. Remotesensingtimeseriesanalysis:A
+reviewofdataandapplications. JournalofRemoteSensing4,0285.
+doi:10.34133/remotesensing.0285.
+[42] Gama, J.a., Žliobaitundefined, I., Bifet, A., Pechenizkiy, M.,
+Bouchachia, A., 2014. A survey on concept drift adaptation. ACM
+Computing Surveys 46. doi:10.1145/2523813.
+[43] Gan, W., Lin, J.C., Chao, H., Zhan, J., 2017. Data mining in
+distributedenvironment:asurvey. WileyInterdisciplinaryReviews:
+DataMiningandKnowledgeDiscovery7,e1216. doi:10.1002/widm.
+1216.
+[44] Gao, H., Dong, Z., Yong, J., Fukushima, S., Taura, K., Jiang, R.,
+2025. How different from the past? spatio-temporal time series
+forecasting with self-supervised deviation learning, in: Proceedings
+of the 39th Conference on Neural Information Processing Systems.
+doi:10.48550/arXiv.2510.04908.
+[45] Gao, S., Koker, T., Queen, O., Hartvigsen, T., Tsiligkaridis, T.,
+Zitnik, M., 2024. UniTS: A unified multi-task time series model,
+in: Proceedings of the 38th Annual Conference on Neural Informa-
+tion Processing Systems. URL:https://openreview.net/forum?id=
+nBOdYBptWW.
+[46] Garcia,C.M.,Abilio,R.,Koerich,A.L.,Britto,A.d.S.,Barddal,J.P.,
+2025. Concept drift adaptation in text stream mining settings: A
+systematic review. ACM Transactions on Intelligent Systems and
+Technology 16. doi:10.1145/3704922.
+[47] Garza,A.,Challu,C.,Mergenthaler-Canseco,M.,2024. Timegpt-1.
+doi:10.48550/arXiv.2310.03589,arXiv:2310.03589.
+[48] Gibbs, I., Candès, E., 2024. Conformal inference for online pre-
+diction with arbitrary distribution shifts. The Journal of Machine
+Learning Research 25. doi:10.5555/3722577.3722739.
+[49] Gibbs, I., Candès, E.J., 2024. Conformal inference for online
+prediction with arbitrary distribution shifts. Journal of Machine
+Learning Research 25, 1–36. URL:http://jmlr.org/papers/v25/
+22-1218.html.
+X. Wu et al.:Preprint submitted to ElsevierPage 16 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+[50] Godfrey, L.B., Gashler, M.S., 2018. Neural decomposition of time-
+seriesdataforeffectivegeneralization. IEEETransactionsonNeural
+NetworksandLearningSystems29,2973–2985. doi:10.1109/TNNLS.
+2017.2709324.
+[51] Göring, N., Hess, F., Brenner, M., Monfared, Z., Durstewitz, D.,
+2024. Out-of-domain generalization in dynamical systems recon-
+struction, in: Proceedings of the 41st International Conference on
+Machine Learning. doi:10.5555/3692070.3692711.
+[52] Goswami, M., Szafer, K., Choudhry, A., Cai, Y., Li, S., Dubrawski,
+A.,2024. Moment:afamilyofopentime-seriesfoundationmodels,
+in: Proceedings of the 41st International Conference on Machine
+Learning. doi:10.5555/3692070.3692712.
+[53] Gruver, N., Finzi, M., Qiu, S., Wilson, A.G., 2023. Large language
+models are zero-shot time series forecasters, in: Proceedings of the
+37th International Conference on Neural Information Processing
+Systems. doi:10.5555/3666122.3666983.
+[54] Gunasekara, N., Pfahringer, B., Murilo Gomes, H., Bifet, A., Koh,
+Y.S.,2024.Recurrentconceptdriftsondatastreams,in:Proceedings
+ofthe33rdInternationalJointConferenceonArtificialIntelligence,
+pp. 8029–8037. doi:10.24963/ijcai.2024/888.
+[55] H. F. M. Oliveira, G., C. Cavalcante, R., G. Cabral, G., L. Minku,
+L., L. I. Oliveira, A., 2017. Time series forecasting in the presence
+ofconceptdrift:Apso-basedapproach,in:2017IEEE29thInterna-
+tionalConferenceonToolswithArtificialIntelligence,pp.239–246.
+doi:10.1109/ICTAI.2017.00046.
+[56] Halim, Z., Kalsoom, R., Bashir, S., Abbas, G., 2016. Artificial
+intelligence techniques for driving safety and vehicle crash predic-
+tion. Artificial Intelligence Review 46, 351–387. doi:10.1007/
+s10462-016-9467-9.
+[57] Han, T., Li, Y.F., 2022. Out-of-distribution detection-assisted trust-
+worthy machinery fault diagnosis approach with uncertainty-aware
+deep ensembles. Reliability Engineering and System Safety 226,
+108648. doi:10.1016/j.ress.2022.108648.
+[58] He, H., Queen, O., Koker, T., Cuevas, C., Tsiligkaridis, T., Zitnik,
+M., 2023. Domain adaptation for time series under feature and
+labelshifts,in:Proceedingsofthe40thInternationalConferenceon
+Machine Learning. doi:10.5555/3618408.3618926.
+[59] He, H., Zhang, Q., Yi, K., Shi, K., Niu, Z., Cao, L., 2025a. Dis-
+tributional drift adaptation with temporal conditional variational
+autoencoder for multivariate time series forecasting. IEEE Trans-
+actions on Neural Networks and Learning Systems 36, 7287–7301.
+doi:10.1109/TNNLS.2024.3384842.
+[60] He,H.,Zhang,Q.,Yi,K.,Xue,X.,Wang,S.,Hu,L.,Cao,L.,2025b.
+Robust multivariate time series forecasting against intraseries and
+interseriestransitionalshift. IEEETransactionsonNeuralNetworks
+and Learning Systems -, 1–14. doi:10.1109/TNNLS.2025.3593156.
+[61] Hou, S., Qin, Z., Wang, J., An, J., Zhang, Y., Wang, X., Wang, Z.,
+2024. Multi-granularity feature fusion network for cross-domain
+person re-identification, in: Proceedings of the 14th International
+Conference on Information Science and Technology, pp. 840–846.
+doi:10.1109/ICIST63249.2024.10805357.
+[62] Hu, X., Fan, W., Yi, K., Wang, P., Xu, Y., Fu, Y., Wang, P.,
+2023. Boosting urban prediction via addressing spatial-temporal
+distribution shift, in: 2023 IEEE International Conference on Data
+Mining, pp. 160–169. doi:10.1109/ICDM58522.2023.00025.
+[63] Hu, Y., Jia, X., Tomizuka, M., Zhan, W., 2022. Causal-based time
+series domain generalization for vehicle intention prediction, in:
+Proceedings of the 39th International Conference on Robotics and
+Automation, pp. 7806–7813. doi:10.1109/ICRA46639.2022.9812188.
+[64] Huang, S., Zhang, T., Zhang, Z., Wang, X., Wang, L., Wang, X.,
+2025. Metaeformer: Unveiling and leveraging meta-patterns for
+complex and dynamic systems load forecasting, in: Proceedings of
+the 31st ACM SIGKDD Conference on Knowledge Discovery and
+Data Mining V.2, p. 991–1002. doi:10.1145/3711896.3737047.
+[65] Jin, M., Wang, S., Ma, L., Chu, Z., Zhang, J.Y., Shi, X., Chen,
+P.Y., Liang, Y., Li, Y.F., Pan, S., Wen, Q., 2024a. Time-llm: Time
+series forecasting by reprogramming large language models, in:
+Proceedings of the 12th International Conference on Learning Rep-
+resentations. URL:https://openreview.net/forum?id=Unb5CVPtae.
+[66] Jin,M.,Zhang,Y.,Chen,W.,Zhang,K.,Liang,Y.,Yang,B.,Wang,
+J., Pan, S., Wen, Q., 2024b. Position: what can large language
+models tell us about time series analysis, in: Proceedings of the
+41st International Conference on Machine Learning. doi:10.5555/
+3692070.3692965,.
+[67] Jin,Y.,Yang,Z.,Chu,X.,Ma,L.,2024c. Temporaldomaingeneral-
+izationvialearninginstance-levelevolvingpatterns,in:Proceedings
+ofthe33rdInternationalJointConferenceonArtificialIntelligence.
+doi:10.24963/ijcai.2024/470.
+[68] K, S.M., S, R.M., S, A.J., R, V.K., 2025. A novel concept
+drift detection model for handling evolving patterns in multivariate
+time series, in: 2025 International Conference on Advancements in
+Power, Communication and Intelligent Systems, pp. 1–6. doi:10.
+1109/APCI65531.2025.11136854.
+[69] Khoee,A.G.,Yu,Y.,Feldt,R.,2024.Domaingeneralizationthrough
+meta-learning: a survey. Artificial Intelligence Review 57, 285.
+doi:10.1007/s10462-024-10922-z.
+[70] Kim, G., Xiao, C., Konishi, T., Liu, B., 2023. Learnability and
+algorithm for continual learning, in: Proceedings of the 40th Inter-
+national Conference on Machine Learning. doi:10.5555/3618408.
+36191023.
+[71] Kim, T., Kim, J., Tae, Y., Park, C., Choi, J.H., Choo, J., 2022.
+Reversible instance normalization for accurate time-series forecast-
+ing against distribution shift, in: Proceedings of the 10th Interna-
+tional Conference on Learning Representations. URL:https://
+openreview.net/forum?id=cGDAkQo1C0p.
+[72] Kulinski, S.M., Bagchi, S., Inouye, D.I., 2020. Feature shift detec-
+tion: localizing which features have shifted via conditional distri-
+bution tests, in: Proceedings of the 34th International Conference
+on Neural Information Processing Systems. doi:10.5555/3495724.
+3497362.
+[73] Lee, C.H.L., Liu, A., Chen, W.S., 2006. Pattern discovery of
+fuzzy time series for financial prediction. IEEE Transactions on
+Knowledge and Data Engineering 18, 613–625. doi:10.1109/TKDE.
+2006.80.
+[74] Li, H., Wang, X., Zhang, Z., Zhu, W., 2025a. Out-of-distribution
+generalization on graphs: A survey. IEEE Transactions on Pattern
+Analysis and Machine Intelligence 47, 10490–10512. doi:10.1109/
+TPAMI.2025.3593897.
+[75] Li, J., Wu, B., Sun, X., Wang, Y., 2021. Causal hidden markov
+modelfortimeseriesdiseaseforecasting,in:Proceedingsofthe34th
+IEEE/CVF Conference on Computer Vision and Pattern Recogni-
+tion, pp. 12100–12109. doi:10.1109/CVPR46437.2021.01193.
+[76] Li, X., Wang, J., Yan, Z., 2025b. Can graph neural networks be
+adequately explained? a survey. ACM Computing Surveys 57.
+doi:10.1145/3711122.
+[77] Li, Z., Cai, R., Fu, T.Z.J., Hao, Z., Zhang, K., 2024. Transferable
+time-seriesforecastingundercausalconditionalshift.IEEETransac-
+tions on Pattern Analysis and Machine Intelligence 46, 1932–1949.
+doi:10.1109/TPAMI.2023.3304354.
+[78] Liang, J., Chen, W., Yu, Z., Zhang, T., Chen, C.P., Yang, K., 2025.
+Diffusion masked autoencoders as casual-aware curriculum learner
+for graph out-of-distribution generalization. Information Fusion ,
+103792doi:10.1016/j.inffus.2025.103792.
+[79] Lin, Y.H., Li, G.H., 2024. Uncertainty-aware fault diagnosis under
+calibration. IEEE Transactions on Systems, Man, and Cybernetics:
+Systems 54, 6469–6481. doi:10.1109/TSMC.2024.3427345.
+[80] Liu, C., Wan, Z., Cheng, S., Zhang, M., Arcucci, R., 2024a. Etp:
+Learning transferable ecg representations via ecg-text pre-training,
+in: Proceedings of the 49th IEEE International Conference on
+Acoustics, Speech and Signal Processing, pp. 8230–8234. doi:10.
+1109/ICASSP48485.2024.10446742.
+[81] Liu,H.,Kamarthi,H.,Kong,L.,Zhao,Z.,Zhang,C.,Prakash,B.A.,
+2024b.Time-seriesforecastingforout-of-distributiongeneralization
+using invariant learning, in: Proceedings of the 41st International
+Conference on Machine Learning. doi:10.5555/3692070.3693334.
+X. Wu et al.:Preprint submitted to ElsevierPage 17 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+[82] Liu, J., Shen, Z., He, Y., Zhang, X., Xu, R., Yu, H., Cui, P., 2023a.
+Towards out-of-distribution generalization: A survey. doi:10.48550/
+arXiv.2108.13624,arXiv:2108.13624.
+[83] Liu, P., Guo, H., Dai, T., Li, N., Bao, J., Ren, X., Jiang, Y., Xia,
+S.T.,2025a. Calf:aligningllmsfortimeseriesforecastingviacross-
+modalfine-tuning,in:Proceedingsofthe39thAAAIConferenceon
+Artificial Intelligence. doi:10.1609/aaai.v39i18.34082.
+[84] Liu, Q., Sun, S., Liang, Y., Liu, M., Xue, J., 2025b. Personalized
+federated learning for spatio-temporal forecasting: A dual semantic
+alignment-based contrastive approach 39, 12192–12200. doi:10.
+1609/aaai.v39i11.33328.
+[85] Liu, S., Zhou, B., Ding, Q., Hooi, B., Zhang, Z., Shen, H., Cheng,
+X., 2023b. Time series anomaly detection with adversarial recon-
+struction networks. IEEE Transactions on Knowledge and Data
+Engineering 35, 4293–4306. doi:10.1109/TKDE.2021.3140058.
+[86] Liu, Y., Zhang, H., Li, C., Huang, X., Wang, J., Long, M., 2024c.
+Timer: generative pre-trained transformers are large time series
+models, in: Proceedings of the 41st International Conference on
+Machine Learning. doi:10.5555/3692070.3693383.
+[87] Liu, Y., Zhou, Q., Li, H., Zhuang, F., Gu, J., 2025c. Long-term
+urban flow prediction against data distribution shift: A causal per-
+spective. IEEE Transactions on Knowledge and Data Engineering ,
+1–14doi:10.1109/TKDE.2025.3612033.
+[88] Liu, Z., Wang, T., Shi, J., Zheng, X., Chen, Z., Song, L., Dong, W.,
+Obeysekera,J.,Shirani,F.,Luo,D.,2024d.Timex++:learningtime-
+series explanations with information bottleneck, in: Proceedings of
+the 41st International Conference on Machine Learning. doi:10.
+5555/3692070.3693367.
+[89] Lu, C., Reddy, C.K., Wang, P., Nie, D., Ning, Y., 2024a. Multi-
+label clinical time-series generation via conditional gan. IEEE
+Transactions on Knowledge and Data Engineering 36, 1728–1740.
+doi:10.1109/TKDE.2023.3310909.
+[90] Lu, J., Han, X., Sun, Y., Yang, S., 2024b. Cats: enhancing multi-
+variate time series forecasting by constructing auxiliary time series
+as exogenous variables, in: Proceedings of the 41st International
+Conference on Machine Learning. doi:10.5555/3692070.3693409.
+[91] Lu,W.,Wang,J.,Sun,X.,Chen,Y.,Ji,X.,Yang,Q.,Xie,X.,2024c.
+Diversify: A general framework for time series out-of-distribution
+detectionandgeneralization. IEEETransactionsonPatternAnalysis
+and Machine Intelligence 46, 4534–4550. doi:10.1109/TPAMI.2024.
+3355212.
+[92] Lu, W., Wang, J., Sun, X., Chen, Y., Xie, X., 2023. Out-of-
+distribution representation learning for time series classification,
+in: Proceedings of the 11th International Conference on Learning
+Representations.URL:https://openreview.net/pdf?id=gUZWOE42l6Q.
+[93] Lv, J., Kim, B.G., Parameshachari, B., Slowik, A., Li, K., 2025.
+Large model-driven hyperscale healthcare data fusion analysis in
+complex multi-sensors. Information Fusion 115, 102780. doi:10.
+1016/j.inffus.2024.102780.
+[94] Masserano, L., Rangapuram, S.S., Kapoor, S., Nirwan, R.S., Park,
+Y.,Bohlke-Schneider,M.,2022. Adaptivesamplingforprobabilistic
+forecasting under distribution shift, in: NeurIPS 2022 Workshop on
+Distribution Shifts: Connecting Methods and Applications. URL:
+https://openreview.net/forum?id=oPHuNpJl3c.
+[95] Meng, H., Wagner, C., Triguero, I., 2022. Feature importance
+identification for time series classifiers, in: Proceedings of the 56th
+IEEE International Conference on Systems, Man, and Cybernetics,
+pp. 3293–3298. doi:10.1109/SMC53654.2022.9945205.
+[96] Meng, H., Wagner, C., Triguero, I., 2023a. Explaining time series
+classifiersthroughmeaningfulperturbationandoptimisation. Infor-
+mation Sciences 645. doi:10.1016/j.ins.2023.119334.
+[97] Meng, H., Wagner, C., Triguero, I., 2023b. An initial step towards
+stableexplanationsformultivariatetimeseriesclassifierswithlime,
+in:Proceedingsofthe32ndIEEEInternationalConferenceonFuzzy
+Systems, pp. 1–6. doi:10.1109/FUZZ52849.2023.10309814.
+[98] Meng, H., Wagner, C., Triguero, I., 2024. Segal time series
+classification — stable explanations using a generative model and
+an adaptive weighting method for lime. Neural Networks 176.
+doi:10.1016/j.neunet.2024.106345.
+[99] Merrill, M.A., Tan, M., Gupta, V., Hartvigsen, T., Althoff, T.,
+2024. Language models still struggle to zero-shot reason about
+time series, in: Findings of the Association for Computational
+Linguistics: EMNLP 2024, pp. 3512–3533. doi:10.18653/v1/2024.
+findings-emnlp.201.
+[100] Mersha, M., Lam, K., Wood, J., AlShami, A.K., Kalita, J., 2024.
+Explainable artificial intelligence: A survey of needs, techniques,
+applications, and future direction. Neurocomput. 599. doi:10.1016/
+j.neucom.2024.128111.
+[101] Miyaguchi, K., Kajino, H., 2019. Cogra: concept-drift-aware
+stochastic gradient descent for time-series forecasting, in: Proceed-
+ingsofthe33rdAAAIConferenceonArtificialIntelligence. doi:10.
+1609/aaai.v33i01.33014594.
+[102] Munappy, A.R., Bosch, J., Olsson, H.H., Arpteg, A., Brinne, B.,
+2022. Data management for production quality deep learning
+models:Challengesandsolutions. JournalofSystemsandSoftware
+191. doi:10.1016/j.jss.2022.111359.
+[103] Möller, F., Botache, D., Huseljic, D., Heidecker, F., Bieshaar, M.,
+Sick, B., 2021. Out-of-distribution detection and generation using
+soft brownian offset sampling and autoencoders, in: Proceedings of
+the 34th IEEE/CVF Conference on Computer Vision and Pattern
+Recognition Workshops, pp. 46–55. doi:10.1109/CVPRW53098.2021.
+00014.
+[104] Narwariya, J., Verma, C., Malhotra, P., Vig, L., Subramanian, E.,
+Bhat, S., 2022. Electricity consumption forecasting for out-of-
+distribution time-of-use tariffs. Computer Sciences and Mathemat-
+ics Forum 3, 1. doi:10.3390/cmsf2022003001.
+[105] Nath,A.G.,Udmale,S.S.,Singh,S.K.,2021.Roleofartificialintelli-
+genceinrotorfaultdiagnosis:Acomprehensivereview.ArtificialIn-
+telligence Review 54, 2609–2668. doi:10.1007/s10462-020-09910-w.
+[106] Nie, Y., H. Nguyen, N., Sinthong, P., Kalagnanam, J., 2023. A time
+series is worth 64 words: Long-term forecasting with transformers,
+in: Proceedings of the 11th International Conference on Learning
+Representations. doi:10.48550/arXiv.2211.14730.
+[107] Ojha, J., Presacan, O., Goncalves Lind, P., Monteiro, E., Yazidi,
+A., 2025. Navigating uncertainty: A user-perspective survey of
+trustworthiness of ai in healthcare. ACM Trans. Comput. Healthce
+doi:10.1145/3716317.
+[108] Oliveira,G.H.,Cabral,G.G.,Oliveira,A.C.,Oliveira,M.G.,Minku,
+L.L., Oliveira, A.L., 2025. Dynamic swarm intelligence for time
+series forecasting in the presence of concept drift. SN Computer
+Science 6, 695. doi:10.1007/s42979-025-04247-z.
+[109] Oreshkin, B.N., Carpov, D., Chapados, N., Bengio, Y., 2021. Meta-
+learning framework with applications to zero-shot time-series fore-
+casting, pp. 9242–9250. doi:10.1609/aaai.v35i10.17115.
+[110] Ott, F., Rügamer, D., Heublein, L., Bischl, B., Mutschler, C., 2022.
+Domain adaptation for time-series classification to mitigate covari-
+ateshift,in:Proceedingsofthe30thACMInternationalConference
+on Multimedia, p. 5934–5943. doi:10.1145/3503161.3548167.
+[111] Oublal, K., Ladjal, S., Benhaiem, D., LE BORGNE, E., Roueff,
+F., 2024. Disentangling time series representations via contrastive
+independence-of-support on l-variational inference, in: Proceedings
+of the 12th International Conference on Learning Representations.
+URL:https://openreview.net/forum?id=iI7hZSczxE.
+[112] Park, S., Park, B., Lee, M., Lee, C., 2023. Neural stochastic
+differential games for time-series analysis, in: Proceedings of the
+40th International Conference on Machine Learning. doi:10.5555/
+3618408.3619543.
+[113] Prabowo,A.,Chen,K.,Xue,H.,Sethuvenkatraman,S.,Salim,F.D.,
+2023. Continually learning out-of-distribution spatiotemporal data
+forrobustenergyforecasting,in:MachineLearningandKnowledge
+Discovery in Databases: Applied Data Science and Demo Track:
+European Conference, ECML PKDD 2023, Turin, Italy, Septem-
+ber 18–22, 2023, Proceedings, Part VII, p. 3–19. doi:10.1007/
+978-3-031-43430-3_1.
+[114] Qian, H., Pan, S.J., Miao, C., 2021. Latent independent excitation
+for generalizable sensor-based cross-person activity recognition.
+X. Wu et al.:Preprint submitted to ElsevierPage 18 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+Proceedingsofthe35thAAAIConferenceonArtificialIntelligence
+35, 11921–11929. doi:10.1609/aaai.v35i13.17416.
+[115] Qin,X.,Wang,J.,Chen,Y.,Lu,W.,Jiang,X.,2022. Domaingener-
+alization for activity recognition via adaptive feature fusion. ACM
+Transactions on Intelligent Systems and Technology 14. doi:10.
+1145/3552434.
+[116] Qin,Z.,Zhang,Y.,Meng,S.,Qin,Z.,Choo,K.K.R.,2020. Imaging
+and fusing time series for wearable sensor-based human activity
+recognition. Information Fusion 53, 80–87. doi:10.1016/j.inffus.
+2019.06.014.
+[117] Qiu, J., Han, W., Zhu, J., Xu, M., Rosenberg, M., Liu, E., Weber,
+D., Zhao, D., 2023. Transfer knowledge from natural language to
+electrocardiography: Can we detect cardiovascular disease through
+language models?, in: Vlachos, A., Augenstein, I. (Eds.), Findings
+of the Association for Computational Linguistics: EACL 2023, pp.
+442–453. doi:10.18653/v1/2023.findings-eacl.33.
+[118] Qu, H., Xie, S.M., 2024. Connect later: improving fine-tuning
+for robustness with targeted augmentations, in: Proceedings of the
+41st International Conference on Machine Learning. doi:10.5555/
+3692070.3693768.
+[119] Ramakrishna,S.,Rahiminasab,Z.,Karsai,G.,Easwaran,A.,Dubey,
+A., 2022. Efficient out-of-distribution detection using latent space
+of𝛽-vae for cyber-physical systems. ACM Transactions on Cyber-
+Physical Systems 6. doi:10.1145/3491243.
+[120] Rasul,K.,Ashok,A.,Williams,A.R.,Khorasani,A.,Adamopoulos,
+G., Bhagwatkar, R., Biloš, M., Ghonia, H., Hassen, N., Schneider,
+A., 2023. Lag-llama: Towards foundation models for time series
+forecasting, in: R0-FoMo. URL:https://openreview.net/forum?id=
+jYluzCLFDM.
+[121] Ray, P.P., Dash, D., 2022. Iot-edge anomaly detection for covariate
+shifted and point time series health data. Journal of King Saud
+University - Computer and Information Sciences 34, 9608–9621.
+doi:10.1016/j.jksuci.2021.11.014.
+[122] Read, J., 2018. Concept-drifting data streams are time series; the
+case for continuous adaptation. doi:10.48550/arXiv.1810.02266.
+[123] Read,J.,Zliobaite,I.,2025. Supervisedlearningfromdatastreams:
+Anoverviewandupdate. ACMComputingSurveys57. doi:10.1145/
+3737279.
+[124] Rosenfeld, E., Ravikumar, P.K., Risteski, A., 2021. The risks
+of invariant risk minimization, in: Proceedings of the 9th Inter-
+national Conference on Learning Representations. URL:https:
+//openreview.net/forum?id=BbNIbVPJ-42.
+[125] Rowley,A.,Karakuş,O.,2023. Predictingairqualityviamultimodal
+ai and satellite imagery. Remote Sensing of Environment 293,
+113609. doi:10.1016/j.rse.2023.113609.
+[126] Roy, D., Komini, V., Girdzijauskas, S., 2022. Out-of-distribution
+in human activity recognition, in: Proceedings of the 34th Swedish
+Artificial Intelligence Society Workshop, pp. 1–10. doi:10.1109/
+SAIS55783.2022.9833052.
+[127] Saha, S., Haque, A., 2023. Out-of-distribution internet traffic pre-
+diction generalization using deep sequence model, in: Proceedings
+of the 46th IEEE International Conference on Communications, pp.
+3830–3835. doi:10.1109/ICC45041.2023.10279740.
+[128] Sato, D.M.V., De Freitas, S.C., Barddal, J.P., Scalabrin, E.E., 2021.
+A survey on concept drift in process mining. ACM Computing
+Surveys 54. doi:10.1145/3472752.
+[129] Shabani, M.A., Abdi, A.H., Meng, L., Sylvain, T., 2023. Scale-
+former: Iterative multi-scale refining transformers for time series
+forecasting,in:Proceedingsofthe11thInternationalConferenceon
+Learning Representations. URL:https://openreview.net/pdf?id=
+sCrnllCtjoE.
+[130] Shi, R., Huang, H., Yin, K., Zhou, W., Jin, H., 2024. Orthogonality
+matters: Invariant time series representation for out-of-distribution
+classification, in: Proceedings of the 30th ACM SIGKDD Confer-
+ence on Knowledge Discovery and Data Mining, p. 2674–2685.
+doi:10.1145/3637528.3671768.
+[131] Song, S., Li, X., Li, S., Zhao, S., Yu, J., Ma, J., Mao, X., Zhang,
+W., Wang, M., 2025. How to bridge the gap between modalities:
+Survey on multimodal large language model. IEEE Transactions on
+KnowledgeandDataEngineering37,5311–5329.doi:10.1109/TKDE.
+2025.3527978.
+[132] Sun, Y., Xie, Z., Eldele, E., Chen, D., Hu, Q., Wu, M., 2025.
+Learning pattern-specific experts for time series forecasting under
+patch-leveldistributionshift,in:Proceedingsofthe39thConference
+on Neural Information Processing Systems. doi:10.48550/arXiv.
+2410.09836.
+[133] Tan,M.,Merrill,M.A.,Gupta,V.,Althoff,T.,Hartvigsen,T.,2024.
+Are language models actually useful for time series forecasting?,
+in: Proceedings of the 38th Annual Conference on Neural Informa-
+tion Processing Systems. URL:https://openreview.net/forum?id=
+DV15UbHCY1.
+[134] Tien, T.B., Vu Quang, T., Ngoc, L.N., Ngoc, H.T., 2024. Enhanc-
+ing time series data classification for structural damage detection
+through out-of-distribution representation learning. Structures 65,
+106766. doi:10.1016/j.istruc.2024.106766.
+[135] Tjoa, E., Guan, C., 2021. A survey on explainable artificial intel-
+ligence (xai): Toward medical xai. IEEE Transactions on Neural
+NetworksandLearningSystems32,4793–4813. doi:10.1109/TNNLS.
+2020.3027314.
+[136] Tonin, F., Pandey, A., Patrinos, P., Suykens, J.A.K., 2021. Un-
+supervised energy-based out-of-distribution detection using stiefel-
+restricted kernel machine, in: Proceedings of the 31st International
+Joint Conference on Neural Networks, pp. 1–8. doi:10.1109/
+IJCNN52387.2021.9533706.
+[137] Torres,J.F.,Hadjout,D.,Sebaa,A.,Martínez-Álvarez,F.,Troncoso,
+A., 2021. Deep learning for time series forecasting: A survey. Big
+Data 9, 3–21. doi:10.1089/big.2020.0159.
+[138] Vikas, H., Vinay, C., Atmesh, M., Abhinandan, S., Divyansh, G.,
+Kaizhu, H., Simone, S., Indro, S., Mufti, M., Amir, H., 2024.
+Interpreting black-box models: A review on explainable artificial
+intelligence. Cognitive Computation 16, 45–74. doi:10.1007/
+s12559-023-10179-8.
+[139] Wang, C., Qi, Q., Wang, J., Sun, H., Zhuang, Z., Wu, J., Zhang, L.,
+Liao, J., 2025a. Chattime: a unified multimodal time series founda-
+tion model bridging numerical and textual data, in: Proceedings of
+the 39th AAAI Conference on Artificial Intelligence. doi:10.1609/
+aaai.v39i12.33384.
+[140] Wang, J., Al Faruque, M., 2024. Smore: Similarity-based hyperdi-
+mensional domain adaptation for multi-sensor time series classifi-
+cation, in: Proceedings of the 61st ACM/IEEE Design Automation
+Conference, New York, NY, USA. doi:10.1145/3649329.3658477.
+[141] Wang, J., Cheng, M., Mao, Q., Zhou, Y., Xu, F., Li, X., 2025b.
+Tabletime: Reformulating time series classification as training-free
+table understanding with large language models, in: Proceedings
+of the 34th ACM International Conference on Information and
+Knowledge Management. doi:10.48550/arXiv.2411.15737.
+[142] Wang, J., Lan, C., Liu, C., Ouyang, Y., Qin, T., Lu, W., Chen, Y.,
+Zeng,W.,Yu,P.S.,2023. Generalizingtounseendomains:Asurvey
+on domain generalization. IEEE Transactions on Knowledge and
+Data Engineering 35, 8052–8072. doi:10.1109/TKDE.2022.3178128.
+[143] Wang, J., Wang, Z., Li, J., Wu, J., 2018. Multilevel wavelet
+decomposition network for interpretable time series analysis, in:
+Proceedings of the 24th ACM SIGKDD International Conference
+on Knowledge Discovery & Data Mining, p. 2437–2446. doi:10.
+1145/3219819.3220060.
+[144] Wang, K., Lu, J., Liu, A., Zhang, G., 2024. Ts-dm: A time
+segmentation-based data stream learning method for concept drift
+adaptation. IEEE Transactions on Cybernetics 54, 6000–6011.
+doi:10.1109/TCYB.2024.3429459.
+[145] li Wang, X., lin Zhu, S., yang Qin, L., Han, J., long Wang, Y., Yan,
+F., 2025. Td-ivdm: A multi-scale concept drift detection method
+for time series forecasting tasks. Neurocomputing 653, 131120.
+doi:10.1016/j.neucom.2025.131120.
+[146] Wang, Y., Lai, Z., Zhong, T., 2025c. Out-of-distribution gen-
+eralization for total variation based invariant risk minimization,
+in: Proceedings of the 13th International Conference on Learning
+X. Wu et al.:Preprint submitted to ElsevierPage 19 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+Representations. URL:https://openreview.net/pdf?id=c4wEKJOjY3.
+[147] Wang, Z., Liu, D., Li, C., Chu, D., Chen, W., Wang, B., Sui, D.,
+2025d. Towards enhanced llm pretraining: Dynamic checkpoint
+mergingviagenerationquality. InformationFusion,103415doi:10.
+1016/j.inffus.2025.103415.
+[148] Woo, G., Liu, C., Kumar, A., Sahoo, D., 2023. Pushing the limits
+of pre-training for time series forecasting in the cloudops domain.
+doi:10.48550/arXiv.2310.05063,arXiv:2310.05063.
+[149] Woo, G., Liu, C., Kumar, A., Xiong, C., Savarese, S., Sahoo, D.,
+2024.Unifiedtrainingofuniversaltimeseriesforecastingtransform-
+ers,in:Proceedingsofthe41stInternationalConferenceonMachine
+Learning. doi:10.5555/3692070.3694248.
+[150] Wu,C.,Wang,H.,Zhang,X.,Fang,Z.,Bu,J.,2024.Spatio-temporal
+heterogeneous federated learning for time series classification with
+multi-view orthogonal training, in: Proceedings of the 32nd ACM
+International Conference on Multimedia, p. 2613–2622. doi:10.
+1145/3664647.3680733.
+[151] Wu, W., He, L., Lin, W., Su, Y., Cui, Y., Maple, C., Jarvis, S.,
+2022. Developing an unsupervised real-time anomaly detection
+scheme for time series with multi-seasonality. IEEE Transactions
+on Knowledge and Data Engineering 34, 4147–4160. doi:10.1109/
+TKDE.2020.3035685.
+[152] Wu, X., Teng, F., Zhang, J., Li, X., Liang, Y., 2025. Eris:
+An energy-guided feature disentanglement framework for out-of-
+distribution time series classification. doi:10.48550/arXiv.2508.
+14134,arXiv:2508.14134.
+[153] Xie, M., Li, S., Yuan, L., Liu, C.H., Dai, Z., 2023. Evolving
+standardization for continual domain generalization over temporal
+drift,in:Proceedingsofthe37thInternationalConferenceonNeural
+Information Processing Systems. doi:10.5555/3666122.3667086,.
+[154] Xie, S.M., Kumar, A., Jones, R., Khani, F., Ma, T., Liang, P., 2021.
+In-n-out: Pre-training and self-training using auxiliary information
+for out-of-distribution robustness, in: Proceedings of the 9th Inter-
+national Conference on Learning Representations. URL:https:
+//openreview.net/pdf?id=jznizqvr15J.
+[155] Xu, K., Chen, L., Wang, S., 2024. KAN4drift: Are KAN effective
+foridentifyingandtrackingconceptdriftintimeseries?,in:NeurIPS
+Workshop on Time Series in the Age of Large Models. URL:
+https://openreview.net/forum?id=QGM5BnUauL.
+[156] Xu, K., Chen, L., Wang, S., 2025. Coral: Concept drift representa-
+tion learning for co-evolving time-series. doi:10.48550/arXiv.2501.
+01480.
+[157] Xu, Y., Biswal, S., Deshpande, S.R., Maher, K.O., Sun, J., 2018.
+Raim:Recurrentattentiveandintensivemodelofmultimodalpatient
+monitoring data, in: Proceedings of the 24th ACM SIGKDD Inter-
+national Conference on Knowledge Discovery and Data Mining, p.
+2565–2573. doi:10.1145/3219819.3220051.
+[158] Yang,L.,Luo,Z.,Zhang,S.,Teng,F.,Li,T.,2024. Continuallearn-
+ing for smart city: A survey. IEEE Transactions on Knowledge and
+Data Engineering 36, 7805–7824. doi:10.1109/TKDE.2024.3447123.
+[159] Yang, L., Song, Y., Ren, X., Lyu, C., Wang, Y., Zhuo, J., Liu, L.,
+Wang, J., Foster, J., Zhang, Y., 2023. Out-of-distribution gener-
+alization in natural language processing: Past, present, and future,
+in: Bouamor, H., Pino, J., Bali, K. (Eds.), Proceedings of the 27th
+Conference on Empirical Methods in Natural Language Processing,
+pp. 4533–4559. doi:10.18653/v1/2023.emnlp-main.276.
+[160] Yang, Y., Truong, N.D., Eshraghian, J.K., Maher, C., Nikpour, A.,
+Kavehei, O., 2022. A multimodal ai system for out-of-distribution
+generalizationofseizureidentification. IEEEJournalofBiomedical
+and Health Informatics 26, 3529–3538. doi:10.1109/JBHI.2022.
+3157877.
+[161] Yang, Z., Al-Dahidi, S., Baraldi, P., Zio, E., Montelatici, L., 2020.
+A novel concept drift detection method for incremental learning
+in nonstationary environments. IEEE Transactions on Neural Net-
+works and Learning Systems 31, 309–320. doi:10.1109/TNNLS.2019.
+2900956.
+[162] You, X., Zhang, M., Ding, D., Feng, F., Huang, Y., 2021. Learning
+tolearnthefuture:Modelingconceptdriftsintimeseriesprediction,
+in:Proceedingsofthe30thACMInternationalConferenceonInfor-
+mation and Knowledge Management, p. 2434–2443. doi:10.1145/
+3459637.3482271.
+[163] Yuan, L.P., Li, B., Wang, J., Qu, H., Zeng, W., 2024. Generating
+virtual reality stroke gesture data from out-of-distribution desktop
+stroke gesture data, in: Proceedings of the 31st IEEE Conference
+Virtual Reality and 3D User Interfaces, pp. 732–742. doi:10.1109/
+VR58804.2024.00093.
+[164] Zeng, Q., Wang, W., Zhou, F., Xu, G., Pu, R., Shui, C., Gagné, C.,
+Yang,S.,Ling,C.X.,Wang,B.,2024. Generalizingacrosstemporal
+domains with koopman operators, pp. 16651–16659. doi:10.1609/
+aaai.v38i15.29604.
+[165] Zhan, T., Jin, M., He, Y., Liang, Y., Deng, Y., Pan, S., 2025.
+Continuousevolutionpool:Tamingrecurringconceptdriftinonline
+time series forecasting. doi:10.48550/arXiv.2506.14790.
+[166] Zhang, H., Xu, C., Zhang, Y.F., Zhang, Z., Wang, L., Bian, J.,
+2025a. Timeraf: Retrieval-augmented foundation model for zero-
+shot time series forecasting. IEEE Transactions on Knowledge and
+Data Engineering 37, 5654–5665. doi:10.1109/TKDE.2025.3579137.
+[167] Zhang, J., Wu, X., Cheng, Z.Q., He, Q., Li, W., 2023a. Improving
+anomaly segmentation with multi-granularity cross-domain align-
+ment,in:Proceedingsofthe31stACMInternationalConferenceon
+Multimedia, p. 8515–8524. doi:10.1145/3581783.3611849.
+[168] Zhang, K., Liu, Y., Gu, Y., Ruan, X., Wang, J., 2022a. Multiple-
+timescale feature learning strategy for valve stiction detection based
+on convolutional neural network. IEEE/ASME Transactions on
+Mechatronics 27, 1478–1488. doi:10.1109/TMECH.2021.3087503.
+[169] Zhang, R., Zhou, P., 2025. Uncertainty quantification based on
+conformalpredictionforindustrialtimeserieswithdistributionshift.
+IEEETransactionsonIndustrialInformatics21,3676–3685. doi:10.
+1109/TII.2025.3529920.
+[170] Zhang, W., Chen, X., Sun, Y., Guan, W., Nie, L., 2025b. Batch
+training for streaming time series: A transferable augmentation
+framework to combat distribution shifts. Transactions on Ma-
+chine Learning Research URL:https://openreview.net/forum?id=
+Ht7rlkRCHq.
+[171] Zhang, X., Xu, R., Yu, H., Dong, Y., Tian, P., Cui, P., 2023b.
+Flatness-awareminimizationfordomaingeneralization,in:Proceed-
+ings of the 19th IEEE/CVF International Conference on Computer
+Vision, pp. 5166–5179. doi:10.1109/ICCV51070.2023.00479.
+[172] Zhang,Y.,Carballo,A.,Yang,H.,Takeda,K.,2023c.Perceptionand
+sensing for autonomous vehicles under adverse weather conditions:
+A survey. ISPRS Journal of Photogrammetry and Remote Sensing
+196, 146–177. doi:10.1016/j.isprsjprs.2022.12.021.
+[173] Zhang,Y.F.,Wen,Q.,Wang,X.,Chen,W.,Sun,L.,Zhang,Z.,Wang,
+L.,Jin,R.,Tan,T.,2023d. Onenet:enhancingtimeseriesforecasting
+modelsunderconceptdriftbyonlineensembling,in:Proceedingsof
+the37thInternationalConferenceonNeuralInformationProcessing
+Systems. doi:10.5555/3666122.3669188.
+[174] Zhang, Z., Ren, S., Qian, X., Duffield, N., 2024. Towards invariant
+time series forecasting in smart cities, in: Companion Proceedings
+of the 33rd ACM Web Conference, p. 1344–1350. doi:10.1145/
+3589335.3651897.
+[175] Zhang, Z., Wang, X., Zhang, Z., Li, H., Qin, Z., Zhu, W., 2022b.
+Dynamic graph neural networks under spatio-temporal distribution
+shift,in:Proceedingsofthe36thInternationalConferenceonNeural
+Information Processing Systems. doi:10.5555/3600270.3600710.
+[176] Zhao, L., Kong, S., Shen, Y., 2023. Doubleadapt: A meta-learning
+approach to incremental learning for stock trend forecasting, in:
+Proceedings of the 29th ACM SIGKDD Conference on Knowledge
+Discovery and Data Mining, p. 3492–3503. doi:10.1145/3580305.
+3599315.
+[177] Zhao,L.,Shen,Y.,2025.Proactivemodeladaptationagainstconcept
+drift for online time series forecasting, in: Proceedings of the 31st
+ACM SIGKDD Conference on Knowledge Discovery and Data
+Mining V.1, p. 2020–2031. doi:10.1145/3690624.3709210.
+[178] Zhao, S., Du, C., Li, J., Li, H., He, H., 2025. Neuralood: Improving
+out-of-distribution generalization performance with brain-machine
+X. Wu et al.:Preprint submitted to ElsevierPage 20 of 21
+Out-of-Distribution Generalization in Time Series: A Survey
+fusionlearningframework.InformationFusion119,103021.doi:10.
+1016/j.inffus.2025.103021.
+[179] Zheng, W., Zhao, P., Chen, G., Zhou, H., Tian, Y., 2023. A hybrid
+spikingneuronsembeddedlstmnetworkformultivariatetimeseries
+learning under concept-drift environment. IEEE Transactions on
+KnowledgeandDataEngineering35,6561–6574.doi:10.1109/TKDE.
+2022.3178176.
+[180] Zhou, T., Ma, Z., Wen, Q., Wang, X., Sun, L., Jin, R., 2022.
+FEDformer:Frequencyenhanceddecomposedtransformerforlong-
+term series forecasting, in: Proceedings of the 39th International
+Conference on Machine Learning, pp. 27268–27286. URL:https:
+//proceedings.mlr.press/v162/zhou22g.html.
+[181] Zhou, T., Niu, P., Wang, X., Sun, L., Jin, R., 2023a. One fits all:
+powergeneraltimeseriesanalysisbypretrainedlm,in:Proceedings
+ofthe37thInternationalConferenceonNeuralInformationProcess-
+ing Systems. doi:10.5555/3666122.3667999.
+[182] Zhou, Z., Huang, Q., Yang, K., Wang, K., Wang, X., Zhang, Y.,
+Liang, Y., Wang, Y., 2023b. Maintaining the status quo: Capturing
+invariant relations for ood spatiotemporal learning, in: Proceedings
+of the 29th ACM SIGKDD Conference on Knowledge Discovery
+and Data Mining, p. 3603–3614. doi:10.1145/3580305.3599421.
+X. Wu et al.:Preprint submitted to ElsevierPage 21 of 21
