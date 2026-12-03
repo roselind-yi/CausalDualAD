@@ -1,0 +1,16 @@
+{
+  "scope": "UCR demo case artifact integrity check",
+  "status": "passed",
+  "cases": [
+    {"dataset_id": 99, "variants_checked": 4, "points": 6154, "files": ["result.json", "scores.npy", "labels.npy", "model.pth"]},
+    {"dataset_id": 130, "variants_checked": 4, "points": 8000, "files": ["result.json", "scores.npy", "labels.npy", "model.pth"]},
+    {"dataset_id": 40, "variants_checked": 4, "points": 24066, "files": ["result.json", "scores.npy", "labels.npy", "model.pth"]}
+  ],
+  "total_configurations": 12,
+  "checks": [
+    "result.json exists",
+    "scores.npy and labels.npy have equal non-zero length",
+    "model.pth exists",
+    "stored metric fields are readable"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "stage": "developmental_pipeline_check",
+  "ids": [
+    4,
+    5,
+    10
+  ],
+  "epochs": 3,
+  "seed": 42,
+  "window": 64,
+  "pool": "max",
+  "assignment": "full",
+  "fusion": "train_median_iqr_equal",
+  "initialization": "shared_parameters_identical",
+  "limitation": "developmental three-epoch experiment"
+}

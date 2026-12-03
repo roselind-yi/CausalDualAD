@@ -1,0 +1,91 @@
+{
+  "selection_rule": "fixed roles from current replayable 12-subset result summary; no later retuning",
+  "roles": {
+    "good": "99, 30, 175",
+    "middle": "130, 112, 16",
+    "bad": "40, 36, 115"
+  },
+  "rows": [
+    {
+      "dataset_id": 16,
+      "mean_auroc": 0.4866668346774194,
+      "mean_ap": 0.013307481431498324,
+      "best_auroc": 0.49396754032258067,
+      "best_ap": 0.017775951459276327,
+      "n_methods": 4,
+      "role": "middle_near_random"
+    },
+    {
+      "dataset_id": 30,
+      "mean_auroc": 0.8784910913140311,
+      "mean_ap": 0.009600047347665466,
+      "best_auroc": 0.8807572383073496,
+      "best_ap": 0.009777173112693101,
+      "n_methods": 4,
+      "role": "good_high_auroc_low_ap"
+    },
+    {
+      "dataset_id": 36,
+      "mean_auroc": 0.2295744019881951,
+      "mean_ap": 0.01516578384328695,
+      "best_auroc": 0.23505633471991758,
+      "best_ap": 0.015242501234338655,
+      "n_methods": 4,
+      "role": "bad_below_random"
+    },
+    {
+      "dataset_id": 40,
+      "mean_auroc": 0.0026981405542986416,
+      "mean_ap": 0.0027308938311181694,
+      "best_auroc": 0.005177588955162481,
+      "best_ap": 0.0027378460440890414,
+      "n_methods": 4,
+      "role": "bad_zero_signal"
+    },
+    {
+      "dataset_id": 99,
+      "mean_auroc": 0.8912375180809705,
+      "mean_ap": 0.7733534865313324,
+      "best_auroc": 0.9299872559405062,
+      "best_ap": 0.8457292683386362,
+      "n_methods": 4,
+      "role": "good_high_ap"
+    },
+    {
+      "dataset_id": 112,
+      "mean_auroc": 0.485614156626506,
+      "mean_ap": 0.20588379834346482,
+      "best_auroc": 0.5170295180722891,
+      "best_ap": 0.2170339547024777,
+      "n_methods": 4,
+      "role": "middle_near_random"
+    },
+    {
+      "dataset_id": 115,
+      "mean_auroc": 0.2779922876602564,
+      "mean_ap": 0.004122523538340162,
+      "best_auroc": 0.3114983974358974,
+      "best_ap": 0.004304779563589041,
+      "n_methods": 4,
+      "role": "bad_low_ap"
+    },
+    {
+      "dataset_id": 130,
+      "mean_auroc": 0.7629196431259381,
+      "mean_ap": 0.038126320558825456,
+      "best_auroc": 0.774604440927408,
+      "best_ap": 0.039753127576020446,
+      "n_methods": 4,
+      "role": "middle_high_auroc"
+    },
+    {
+      "dataset_id": 175,
+      "mean_auroc": 0.8962205139005897,
+      "mean_ap": 0.08026703146907412,
+      "best_auroc": 0.9688121314237573,
+      "best_ap": 0.13717207981608456,
+      "n_methods": 4,
+      "role": "good_reconstruction"
+    }
+  ]
+}

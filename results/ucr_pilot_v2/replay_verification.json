@@ -1,0 +1,47 @@
+[
+  {
+    "run": "UCR_10_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_10_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_10_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_4_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_4_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_4_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_5_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_5_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_5_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  }
+]

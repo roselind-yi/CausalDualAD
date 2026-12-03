@@ -1,0 +1,30 @@
+{
+  "datasets": [
+    "SMAP",
+    "MSL"
+  ],
+  "fit": [
+    0,
+    4000
+  ],
+  "validation": [
+    4000,
+    5000
+  ],
+  "calibration": [
+    5000,
+    6000
+  ],
+  "test": [
+    0,
+    20000
+  ],
+  "seed": 42,
+  "epochs": 15,
+  "threshold": "calibration score quantile 0.99; strict greater-than",
+  "decoder": "linear",
+  "window": 64,
+  "pool": "max",
+  "assignment": "full",
+  "scope": "developmental fixed prefixes; previously inspected datasets; boundaries unverified"
+}

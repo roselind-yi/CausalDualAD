@@ -1,0 +1,8 @@
+{
+  "psm_test_rows": 87841,
+  "psm_label_rows": 87841,
+  "exact_timestamp_match": true,
+  "test_timestamp_unit_steps": true,
+  "msl_entity_boundaries": "unknown; only arrays available",
+  "limitation": "timestamp alignment does not establish correctness of anomaly semantics"
+}

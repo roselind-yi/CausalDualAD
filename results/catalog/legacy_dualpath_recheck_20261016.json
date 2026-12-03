@@ -1,0 +1,23 @@
+{
+  "scope": "Clean checkpoint replay only; does not validate training provenance or full-environment reproducibility",
+  "results": [
+    {
+      "result_file": "results\\reproduced_dualpath_seed42\\SMAP_baseline_seed42.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.4586915969848633e-07,
+      "auroc": 0.9999475330440925,
+      "ap": 0.9982932833677531
+    },
+    {
+      "result_file": "results\\reproduced_dualpath_seed42\\MSL_baseline_seed42.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 3.8146972691777137e-07,
+      "auroc": 0.6271497636377726,
+      "ap": 0.023946611887585015
+    }
+  ]
+}

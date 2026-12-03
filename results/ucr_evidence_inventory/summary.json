@@ -1,0 +1,27 @@
+{
+  "source_history": "archive\\external_reference\\DualPrototypeAD_github_20261016\\results\\ucr_evaluation_results.json",
+  "source_dataset_analysis": "archive\\external_reference\\DualPrototypeAD_github_20261016\\results\\ucr_dataset_analysis.json",
+  "historical_metric_file_count": 2,
+  "historical_dataset_count": 250,
+  "current_replayable_dataset_count": 12,
+  "current_replayable_result_count": 48,
+  "historical_metric_note": "Historical F1/VUS fields are not directly comparable to current AUROC/AP protocol until evaluation code and threshold policy are verified.",
+  "evidence_levels": {
+    "historical_summary": "GitHub summary only; no local checkpoint",
+    "replayable_current": "local result.json + scores.npy + model.pth; independent replay available"
+  },
+  "current_replay_ids": [
+    16,
+    30,
+    36,
+    40,
+    49,
+    53,
+    99,
+    112,
+    115,
+    130,
+    175,
+    208
+  ]
+}

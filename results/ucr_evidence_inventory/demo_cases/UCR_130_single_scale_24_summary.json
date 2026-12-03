@@ -1,0 +1,98 @@
+{
+  "dataset_id": 130,
+  "variant": "single_scale_24",
+  "seed": 42,
+  "role": "boundary",
+  "protocol": "developmental_pipeline_check; threshold re-derived from train-score 99th percentile",
+  "threshold": 36.30926211386916,
+  "threshold_rule": "train score quantile 0.99; alert iff score > threshold",
+  "test_points": 8000,
+  "anomaly_points": 118,
+  "anomaly_ratio": 0.01475,
+  "predicted_points": 135,
+  "confusion": {
+    "tp": 0,
+    "fp": 135,
+    "fn": 118,
+    "tn": 7747
+  },
+  "metrics_at_calibrated_threshold": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "auroc": 0.774604440927408,
+    "ap": 0.039753127576020446
+  },
+  "regions_half_open": {
+    "alerts": [
+      [
+        371,
+        407
+      ],
+      [
+        5614,
+        5640
+      ],
+      [
+        6486,
+        6526
+      ],
+      [
+        6929,
+        6956
+      ],
+      [
+        7806,
+        7812
+      ]
+    ],
+    "false_positives": [
+      [
+        371,
+        407
+      ],
+      [
+        5614,
+        5640
+      ],
+      [
+        6486,
+        6526
+      ],
+      [
+        6929,
+        6956
+      ],
+      [
+        7806,
+        7812
+      ]
+    ],
+    "false_negatives": [
+      [
+        2527,
+        2645
+      ]
+    ]
+  },
+  "data_hashes": {
+    "train_sha256": "3506faa0d6b4979044820bf53d52df0ac3d30c03ea05eabc973c7ac2d3e25cb2",
+    "test_sha256": "c542f2302ab938a646463ca3cc6b1f3b5aa8688fbf9bdebc1e3d62a36574e4ae",
+    "test_label_sha256": "305fd9f7c1985d5fb3b1c04c18596d38aaf4edbadb89d3b6ca9b0ddb585e491b"
+  },
+  "replay": {
+    "status": "passed",
+    "max_abs_score_error": 3.874301910400391e-06
+  },
+  "artifacts": {
+    "run_dir": "results\\ucr_decision_v3\\UCR_130_single_scale_24_seed42",
+    "model": "results\\ucr_decision_v3\\UCR_130_single_scale_24_seed42\\model.pth",
+    "scores": "results\\ucr_decision_v3\\UCR_130_single_scale_24_seed42\\scores.npy",
+    "labels": "results\\ucr_decision_v3\\UCR_130_single_scale_24_seed42\\labels.npy"
+  },
+  "preprocessing": {
+    "mean": 0.06155569106340408,
+    "std": 0.02871587499976158,
+    "n_features": 1
+  }
+}

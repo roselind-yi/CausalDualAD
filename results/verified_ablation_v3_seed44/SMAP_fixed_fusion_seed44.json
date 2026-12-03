@@ -1,0 +1,202 @@
+{
+  "dataset": "SMAP",
+  "model": "fixed_fusion",
+  "training": "ablation",
+  "seed": 44,
+  "protocol": {
+    "window_size": 64,
+    "aggregate": "max",
+    "pool": "max",
+    "assign_mode": "full",
+    "normalization": "test transformed with training per-channel statistics",
+    "artifact_dir": "SMAP_fixed_fusion_seed44_artifacts",
+    "implementation_revision": "ablation_protocol_v3",
+    "training_seed_applied": true,
+    "affected_fraction": 0.5,
+    "no_prototype_scoring": "pure reconstruction; uncertainty loss disabled"
+  },
+  "data": {
+    "train_slice": [
+      0,
+      3000
+    ],
+    "test_slice": [
+      3000,
+      6000
+    ],
+    "test_anomaly_count": 85,
+    "test_anomaly_ratio": 0.028333333333333332,
+    "n_features": 25
+  },
+  "clean_metrics": {
+    "top_1": 1.0,
+    "top_3": 1.0,
+    "top_5": 1.0,
+    "auroc": 0.9965856119463223,
+    "auprc": 0.9054540700474433,
+    "f1": 0.7234042553191489,
+    "precision": 0.5666666666666667,
+    "recall": 1.0,
+    "threshold": 4.166214104183018,
+    "method": "oracle_threshold_search"
+  },
+  "scan": [
+    {
+      "intervention": "offset",
+      "strength": 0.0,
+      "metrics": {
+        "top_1": 1.0,
+        "top_3": 1.0,
+        "top_5": 1.0,
+        "auroc": 0.9965856119463223,
+        "auprc": 0.9054540700474433,
+        "f1": 0.7234042553191489,
+        "precision": 0.5666666666666667,
+        "recall": 1.0,
+        "threshold": 4.166214104183018,
+        "method": "oracle_threshold_search"
+      },
+      "auroc_drop": 0.0,
+      "auprc_drop": 0.0,
+      "scores_file": "scores_offset_0.npy"
+    },
+    {
+      "intervention": "offset",
+      "strength": 0.2,
+      "metrics": {
+        "top_1": 1.0,
+        "top_3": 1.0,
+        "top_5": 1.0,
+        "auroc": 0.9973443648471396,
+        "auprc": 0.9308871961226377,
+        "f1": 0.7063829787234043,
+        "precision": 0.5533333333333333,
+        "recall": 0.9764705882352941,
+        "threshold": 4.166363052651286,
+        "method": "oracle_threshold_search"
+      },
+      "auroc_drop": -0.0007587529008172833,
+      "auprc_drop": -0.025433126075194434,
+      "scores_file": "scores_offset_0.2.npy"
+    },
+    {
+      "intervention": "offset",
+      "strength": 0.4,
+      "metrics": {
+        "top_1": 1.0,
+        "top_3": 1.0,
+        "top_5": 1.0,
+        "auroc": 0.9838482494198366,
+        "auprc": 0.5973515973132667,
+        "f1": 0.5918367346938775,
+        "precision": 0.5225225225225225,
+        "recall": 0.6823529411764706,
+        "threshold": 4.2483679067817794,
+        "method": "oracle_threshold_search"
+      },
+      "auroc_drop": 0.012737362526485718,
+      "auprc_drop": 0.30810247273417657,
+      "scores_file": "scores_offset_0.4.npy"
+    },
+    {
+      "intervention": "offset",
+      "strength": 0.6,
+      "metrics": {
+        "top_1": 1.0,
+        "top_3": 1.0,
+        "top_5": 1.0,
+        "auroc": 0.9930743618201998,
+        "auprc": 0.7161998354953445,
+        "f1": 0.7106598984771573,
+        "precision": 0.625,
+        "recall": 0.8235294117647058,
+        "threshold": 4.4267834111673965,
+        "method": "oracle_threshold_search"
+      },
+      "auroc_drop": 0.0035112501261225226,
+      "auprc_drop": 0.18925423455209878,
+      "scores_file": "scores_offset_0.6.npy"
+    },
+    {
+      "intervention": "gaussian_noise",
+      "strength": 0.0,
+      "metrics": {
+        "top_1": 1.0,
+        "top_3": 1.0,
+        "top_5": 1.0,
+        "auroc": 0.9965856119463223,
+        "auprc": 0.9054540700474433,
+        "f1": 0.7234042553191489,
+        "precision": 0.5666666666666667,
+        "recall": 1.0,
+        "threshold": 4.166214104183018,
+        "method": "oracle_threshold_search"
+      },
+      "auroc_drop": 0.0,
+      "auprc_drop": 0.0,
+      "scores_file": "scores_gaussian_noise_0.npy"
+    },
+    {
+      "intervention": "gaussian_noise",
+      "strength": 0.2,
+      "metrics": {
+        "top_1": 1.0,
+        "top_3": 1.0,
+        "top_5": 1.0,
+        "auroc": 0.9901806074059126,
+        "auprc": 0.7253259382768964,
+        "f1": 0.6468085106382979,
+        "precision": 0.5066666666666667,
+        "recall": 0.8941176470588236,
+        "threshold": 4.230956062488258,
+        "method": "oracle_threshold_search"
+      },
+      "auroc_drop": 0.006405004540409709,
+      "auprc_drop": 0.18012813177054687,
+      "scores_file": "scores_gaussian_noise_0.2.npy"
+    },
+    {
+      "intervention": "gaussian_noise",
+      "strength": 0.4,
+      "metrics": {
+        "top_1": 0.0,
+        "top_3": 0.0,
+        "top_5": 0.0,
+        "auroc": 0.7359338109171626,
+        "auprc": 0.0491296301944951,
+        "f1": 0.11776649746192894,
+        "precision": 0.06444444444444444,
+        "recall": 0.6823529411764706,
+        "threshold": 4.343115659058094,
+        "method": "oracle_threshold_search"
+      },
+      "auroc_drop": 0.26065180102915975,
+      "auprc_drop": 0.8563244398529481,
+      "scores_file": "scores_gaussian_noise_0.4.npy"
+    },
+    {
+      "intervention": "gaussian_noise",
+      "strength": 0.6,
+      "metrics": {
+        "top_1": 0.0,
+        "top_3": 0.0,
+        "top_5": 0.0,
+        "auroc": 0.591225910604379,
+        "auprc": 0.03316815719374955,
+        "f1": 0.09849362688296641,
+        "precision": 0.0517976843388178,
+        "recall": 1.0,
+        "threshold": 4.40475392639637,
+        "method": "oracle_threshold_search"
+      },
+      "auroc_drop": 0.4053597013419433,
+      "auprc_drop": 0.8722859128536937,
+      "scores_file": "scores_gaussian_noise_0.6.npy"
+    }
+  ],
+  "train_losses": [
+    0.293025650407957,
+    0.22003757046616595,
+    0.21091570867144543
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "model_params": {
+    "window_size": 64,
+    "hidden_dim": 128,
+    "freq_components": 16,
+    "temperature": 0.1,
+    "lambda1": 0.1,
+    "lambda2": 0.01,
+    "num_heads": 4,
+    "num_layers": 3,
+    "use_fixed_weights": false,
+    "n_features": 25,
+    "freq_feature_dim": 64,
+    "aggregate": "max"
+  },
+  "train_params": {
+    "epochs": 3,
+    "batch_size": 128,
+    "learning_rate": 0.0005,
+    "patience": 10,
+    "weight_decay": 1e-05,
+    "max_grad_norm": 0.5
+  },
+  "detect_params": {
+    "stride": 1,
+    "batch_size": 256
+  },
+  "data_params": {
+    "ucr_path": "",
+    "dataset_ids": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "clip_range": 5.0
+  }
+}

@@ -1,0 +1,9 @@
+﻿dataset,seed,training,intervention,strength,auroc,auprc,auroc_drop,auprc_drop,scores_file
+SMAP,42,no_prototype,offset,0.0,1.0,1.0,0.0,0.0,scores_offset_0.npy
+SMAP,42,no_prototype,offset,0.2,0.999753808899203,0.9920132766286456,0.0002461911007970441,0.00798672337135442,scores_offset_0.2.npy
+SMAP,42,no_prototype,offset,0.4,0.9926707698516799,0.8880809745978798,0.007329230148320098,0.11191902540212018,scores_offset_0.4.npy
+SMAP,42,no_prototype,offset,0.6,0.5733710019170619,0.030431780544876524,0.4266289980829381,0.9695682194551235,scores_offset_0.6.npy
+SMAP,42,no_prototype,gaussian_noise,0.0,1.0,1.0,0.0,0.0,scores_gaussian_noise_0.npy
+SMAP,42,no_prototype,gaussian_noise,0.2,0.9943012814045,0.8249941733169749,0.005698718595499974,0.1750058266830251,scores_gaussian_noise_0.2.npy
+SMAP,42,no_prototype,gaussian_noise,0.4,0.915867218242357,0.1363623800025956,0.08413278175764305,0.8636376199974044,scores_gaussian_noise_0.4.npy
+SMAP,42,no_prototype,gaussian_noise,0.6,0.7068953687821612,0.046627586139171534,0.2931046312178388,0.9533724138608285,scores_gaussian_noise_0.6.npy

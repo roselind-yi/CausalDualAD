@@ -1,0 +1,77 @@
+{
+  "scope": "Clean checkpoint replay only; does not validate training provenance or full-environment reproducibility",
+  "results": [
+    {
+      "result_file": "results\\verified_ablation_v3_seed43\\SMAP_no_prototype_seed43.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.9999838563212592,
+      "ap": 0.999460522176785
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed43\\SMAP_fixed_fusion_seed43.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.9983372010896983,
+      "ap": 0.9620607689119569
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed43\\MSL_no_prototype_seed43.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.6481272838910052,
+      "ap": 0.025172486494351703
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed43\\MSL_fixed_fusion_seed43.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.6931344671566786,
+      "ap": 0.028748225428198017
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed44\\SMAP_no_prototype_seed44.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.9941075572596105,
+      "ap": 0.8387320342927678
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed44\\SMAP_fixed_fusion_seed44.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.9965856119463223,
+      "ap": 0.9054540700474433
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed44\\MSL_no_prototype_seed44.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.6283300844704354,
+      "ap": 0.024079844534749324
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed44\\MSL_fixed_fusion_seed44.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.6654684621850242,
+      "ap": 0.02621552081994495
+    }
+  ]
+}

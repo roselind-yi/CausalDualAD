@@ -1,0 +1,103 @@
+{
+  "completed": 48,
+  "expected": 48,
+  "missing": [],
+  "methods": {
+    "reconstruction_only": {
+      "auroc": {
+        "mean": 0.5071796907265098,
+        "median": 0.48368322800641306
+      },
+      "ap": {
+        "mean": 0.0920343182442201,
+        "median": 0.016439294215011422
+      }
+    },
+    "single_scale": {
+      "auroc": {
+        "mean": 0.4945300796166688,
+        "median": 0.47113120981684586
+      },
+      "ap": {
+        "mean": 0.09444948710584722,
+        "median": 0.016491570844340615
+      }
+    },
+    "single_scale_24": {
+      "auroc": {
+        "mean": 0.5147943140115548,
+        "median": 0.47801192831139394
+      },
+      "ap": {
+        "mean": 0.1091033575453424,
+        "median": 0.012438833959322399
+      }
+    },
+    "multi_scale": {
+      "auroc": {
+        "mean": 0.5019893840255215,
+        "median": 0.48999057115820666
+      },
+      "ap": {
+        "mean": 0.09489964095872154,
+        "median": 0.012455798333292656
+      }
+    }
+  },
+  "paired": {
+    "reconstruction_only": {
+      "auroc": {
+        "n": 12,
+        "mean_delta": -0.005190306700988377,
+        "median_delta": 0.005017190136940075,
+        "wins": 8,
+        "ties": 0,
+        "losses": 4
+      },
+      "ap": {
+        "n": 12,
+        "mean_delta": 0.002865322714501416,
+        "median_delta": 2.421780238865182e-05,
+        "wins": 8,
+        "ties": 0,
+        "losses": 4
+      }
+    },
+    "single_scale": {
+      "auroc": {
+        "n": 12,
+        "mean_delta": 0.007459304408852775,
+        "median_delta": 0.0031725578691798872,
+        "wins": 8,
+        "ties": 0,
+        "losses": 4
+      },
+      "ap": {
+        "n": 12,
+        "mean_delta": 0.0004501538528743169,
+        "median_delta": 6.985037713347136e-06,
+        "wins": 6,
+        "ties": 0,
+        "losses": 6
+      }
+    },
+    "single_scale_24": {
+      "auroc": {
+        "n": 12,
+        "mean_delta": -0.012804929986033319,
+        "median_delta": -0.007868288347674418,
+        "wins": 4,
+        "ties": 0,
+        "losses": 8
+      },
+      "ap": {
+        "n": 12,
+        "mean_delta": -0.014203716586620861,
+        "median_delta": -0.00013256415801293601,
+        "wins": 4,
+        "ties": 0,
+        "losses": 8
+      }
+    }
+  }
+}

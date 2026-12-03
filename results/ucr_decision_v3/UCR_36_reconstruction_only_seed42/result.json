@@ -1,0 +1,106 @@
+{
+  "dataset_id": 36,
+  "variant": "reconstruction_only",
+  "seed": 42,
+  "auroc": 0.2315254699611302,
+  "ap": 0.015102636970746517,
+  "top_1_strict": 0,
+  "config": {
+    "model_params": {
+      "window_size": 64,
+      "hidden_dim": 48,
+      "freq_components": 16,
+      "temperature": 0.1,
+      "lambda1": 0.1,
+      "lambda2": 0.01,
+      "num_heads": 4,
+      "num_layers": 1,
+      "use_fixed_weights": true,
+      "temporal_prototypes": true,
+      "prototype_scales": [
+        1
+      ],
+      "disable_prototype": true,
+      "disable_uncertainty_loss": true,
+      "prototypes_per_scale": 8,
+      "score_calibration": {
+        "recon": {
+          "median": 0.17956238985061646,
+          "scale": 0.24047628603875637
+        },
+        "proto": {
+          "median": 0.0,
+          "scale": 1e-06
+        }
+      }
+    },
+    "train_params": {
+      "epochs": 10,
+      "batch_size": 128,
+      "learning_rate": 0.0005,
+      "patience": 15,
+      "weight_decay": 1e-05,
+      "max_grad_norm": 0.5
+    },
+    "detect_params": {
+      "stride": 1,
+      "batch_size": 256
+    },
+    "data_params": {
+      "ucr_path": "data",
+      "dataset_ids": [
+        36
+      ],
+      "clip_range": 5.0
+    }
+  },
+  "scaler": {
+    "mean": 75.63745880126953,
+    "std": 10.434311866760254,
+    "n_features": 1
+  },
+  "train_losses": [
+    0.7098061180475986,
+    0.2877788787538355,
+    0.14632360569455408,
+    0.13083430311896585,
+    0.123324198253227,
+    0.12027956545352936,
+    0.11501502471439766,
+    0.11292676401860786,
+    0.11108128094311917,
+    0.10989154649503304
+  ],
+  "data_hashes": {
+    "train_sha256": "645590253f05e79d47506533bd3b13707f4ac8af0c4e20fce8aedb547bf20604",
+    "test_sha256": "43cd3a250f919443bc1678f78cee440f914081bdbb40bc51673196f92e3d51a8",
+    "test_label_sha256": "ddc7b85a1edf5a3906c5dd722699a7f31c2ee05ac17ce83ef4739a55bf701496"
+  },
+  "protocol": {
+    "stage": "developmental_pipeline_check",
+    "ids": [
+      53,
+      30,
+      36,
+      99,
+      115,
+      175,
+      112,
+      49,
+      130,
+      16,
+      40,
+      208
+    ],
+    "epochs": 10,
+    "seed": 42,
+    "window": 64,
+    "pool": "max",
+    "assignment": "full",
+    "fusion": "train_median_iqr_equal",
+    "initialization": "shared_parameters_identical",
+    "capacity_control": false,
+    "decision_suite": true,
+    "limitation": "developmental experiment; not a final benchmark"
+  }
+}

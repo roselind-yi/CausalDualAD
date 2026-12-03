@@ -1,0 +1,38 @@
+{
+  "datasets": [
+    "MSL",
+    "PSM"
+  ],
+  "checkpoint": "bachelor_reconstruction_v2",
+  "fit_windows": 256,
+  "fit_positions": "uniform complete windows across fit split",
+  "center_samples_per_channel": 4096,
+  "centers": "KMeans quantile initialization; n_init=1; max_iter=50",
+  "methods": {
+    "single8": {
+      "scales": [
+        1
+      ],
+      "capacity_per_scale": 8
+    },
+    "single24": {
+      "scales": [
+        1
+      ],
+      "capacity_per_scale": 24
+    },
+    "multi24": {
+      "scales": [
+        1,
+        2,
+        4
+      ],
+      "capacity_per_scale": 8
+    }
+  },
+  "scale_weights": "equal fixed",
+  "fusion": "fit-window median/IQR normalized; equal .5/.5",
+  "scoring": "pointwise overlap mean; stride1; window64",
+  "threshold": "own calibration quantile .99; strict greater-than",
+  "scope": "developmental; these datasets were previously inspected; no novelty claim"
+}

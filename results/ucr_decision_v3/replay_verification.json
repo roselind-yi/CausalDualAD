@@ -1,0 +1,242 @@
+[
+  {
+    "run": "UCR_112_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_112_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_112_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_112_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_115_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_115_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_115_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_115_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_130_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_130_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_130_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_130_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_16_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_16_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_16_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_16_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_175_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_175_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_175_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_175_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_208_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_208_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_208_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_208_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_30_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_30_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_30_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_30_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_36_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_36_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_36_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_36_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_40_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_40_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_40_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_40_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_49_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_49_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_49_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_49_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_53_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_53_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_53_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_53_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_99_multi_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_99_reconstruction_only_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_99_single_scale_24_seed42",
+    "max_error": 0.0,
+    "passed": true
+  },
+  {
+    "run": "UCR_99_single_scale_seed42",
+    "max_error": 0.0,
+    "passed": true
+  }
+]

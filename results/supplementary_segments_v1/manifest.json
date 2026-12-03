@@ -1,0 +1,29 @@
+{
+  "selection_rule": "Two consecutive 3000-point blocks immediately after the development block; no selection by labels or scores",
+  "test_slices": [
+    [
+      6000,
+      9000
+    ],
+    [
+      9000,
+      12000
+    ]
+  ],
+  "training": "Frozen existing checkpoints; no retraining",
+  "scope": "Supplementary evaluation, not an untouched final test or full-dataset benchmark",
+  "sources": [
+    "results\\reproduced_dualpath_seed42\\SMAP_baseline_seed42.json",
+    "results\\formal_dualpath_seed43\\SMAP_baseline_seed43.json",
+    "results\\formal_dualpath_seed44\\SMAP_baseline_seed44.json",
+    "results\\verified_ablation_v3_seed42\\SMAP_no_prototype_seed42.json",
+    "results\\verified_ablation_v3_seed42\\SMAP_fixed_fusion_seed42.json",
+    "results\\aligned_baseline_seed42\\SMAP_results.json",
+    "results\\reproduced_dualpath_seed42\\MSL_baseline_seed42.json",
+    "results\\formal_dualpath_seed43\\MSL_baseline_seed43.json",
+    "results\\formal_dualpath_seed44\\MSL_baseline_seed44.json",
+    "results\\verified_ablation_v3_seed42\\MSL_no_prototype_seed42.json",
+    "results\\verified_ablation_v3_seed42\\MSL_fixed_fusion_seed42.json",
+    "results\\aligned_baseline_seed42\\MSL_results.json"
+  ]
+}

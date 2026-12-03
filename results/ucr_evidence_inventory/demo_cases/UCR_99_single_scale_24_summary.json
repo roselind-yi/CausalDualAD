@@ -1,0 +1,65 @@
+{
+  "dataset_id": 99,
+  "variant": "single_scale_24",
+  "seed": 42,
+  "role": "success",
+  "protocol": "developmental_pipeline_check; threshold re-derived from train-score 99th percentile",
+  "threshold": 11.424825039356946,
+  "threshold_rule": "train score quantile 0.99; alert iff score > threshold",
+  "test_points": 6154,
+  "anomaly_points": 155,
+  "anomaly_ratio": 0.025186870328241795,
+  "predicted_points": 118,
+  "confusion": {
+    "tp": 118,
+    "fp": 0,
+    "fn": 37,
+    "tn": 5999
+  },
+  "metrics_at_calibrated_threshold": {
+    "precision": 1.0,
+    "recall": 0.7612903225806451,
+    "f1": 0.8644688644688644,
+    "auroc": 0.9299872559405062,
+    "ap": 0.8457292683386362
+  },
+  "regions_half_open": {
+    "alerts": [
+      [
+        2001,
+        2119
+      ]
+    ],
+    "false_positives": [],
+    "false_negatives": [
+      [
+        1974,
+        2001
+      ],
+      [
+        2119,
+        2129
+      ]
+    ]
+  },
+  "data_hashes": {
+    "train_sha256": "55ab0d2f132492677100c33bf09ae589d45270ac92185dd777edc4d437d2a8b4",
+    "test_sha256": "d428043d1929a9aae6cc1f272f7ae5aa600d583ddf0bd0e7d4ce5cf1b13fc2b5",
+    "test_label_sha256": "49117f50086f839d66968e27ad688aa1dcae34bd05e28e5b9116ac67458422eb"
+  },
+  "replay": {
+    "status": "passed",
+    "max_abs_score_error": 1.6242265701293945e-06
+  },
+  "artifacts": {
+    "run_dir": "results\\ucr_decision_v3\\UCR_99_single_scale_24_seed42",
+    "model": "results\\ucr_decision_v3\\UCR_99_single_scale_24_seed42\\model.pth",
+    "scores": "results\\ucr_decision_v3\\UCR_99_single_scale_24_seed42\\scores.npy",
+    "labels": "results\\ucr_decision_v3\\UCR_99_single_scale_24_seed42\\labels.npy"
+  },
+  "preprocessing": {
+    "mean": 62.164180755615234,
+    "std": 11.228720664978027,
+    "n_features": 1
+  }
+}

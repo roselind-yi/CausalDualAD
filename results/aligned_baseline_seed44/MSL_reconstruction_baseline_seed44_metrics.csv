@@ -1,0 +1,9 @@
+﻿dataset,seed,training,intervention,strength,auroc,auprc,auroc_drop,auprc_drop,scores_file
+MSL,44,reconstruction_baseline,offset,0.0,0.8450441428068983,0.06123486532348599,0.0,0.0,scores_offset_0.npy
+MSL,44,reconstruction_baseline,offset,0.2,0.8925609981460617,0.0824175354400434,-0.04751685533916339,-0.021182670116557417,scores_offset_0.2.npy
+MSL,44,reconstruction_baseline,offset,0.4,0.8923285107093251,0.08240965701783214,-0.04728436790242674,-0.02117479169434615,scores_offset_0.4.npy
+MSL,44,reconstruction_baseline,offset,0.6,0.8916966217787077,0.08216512039569654,-0.04665247897180935,-0.020930255072210552,scores_offset_0.6.npy
+MSL,44,reconstruction_baseline,gaussian_noise,0.0,0.8450441428068983,0.06123486532348599,0.0,0.0,scores_gaussian_noise_0.npy
+MSL,44,reconstruction_baseline,gaussian_noise,0.2,0.9656037817956376,0.36421197880844447,-0.12055963898873923,-0.3029771134849585,scores_gaussian_noise_0.2.npy
+MSL,44,reconstruction_baseline,gaussian_noise,0.4,0.9767154890283812,0.3983110030714809,-0.1316713462214829,-0.3370761377479949,scores_gaussian_noise_0.4.npy
+MSL,44,reconstruction_baseline,gaussian_noise,0.6,0.9788376820406436,0.42090911416243126,-0.13379353923374526,-0.3596742488389453,scores_gaussian_noise_0.6.npy

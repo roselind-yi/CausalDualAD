@@ -1,0 +1,138 @@
+{
+  "raw": [
+    {
+      "dataset": "SMAP",
+      "method": "no_prototype",
+      "seed": 42,
+      "auroc": 1.0,
+      "ap": 1.0,
+      "source": "results\\verified_ablation_v3_seed42\\SMAP_no_prototype_seed42.json"
+    },
+    {
+      "dataset": "SMAP",
+      "method": "fixed_fusion",
+      "seed": 42,
+      "auroc": 0.9998264554535364,
+      "ap": 0.9944072324947594,
+      "source": "results\\verified_ablation_v3_seed42\\SMAP_fixed_fusion_seed42.json"
+    },
+    {
+      "dataset": "MSL",
+      "method": "no_prototype",
+      "seed": 42,
+      "auroc": 0.6186609915887238,
+      "ap": 0.02363983727445699,
+      "source": "results\\verified_ablation_v3_seed42\\MSL_no_prototype_seed42.json"
+    },
+    {
+      "dataset": "MSL",
+      "method": "fixed_fusion",
+      "seed": 42,
+      "auroc": 0.6336415282174175,
+      "ap": 0.024354914639359296,
+      "source": "results\\verified_ablation_v3_seed42\\MSL_fixed_fusion_seed42.json"
+    },
+    {
+      "dataset": "SMAP",
+      "method": "no_prototype",
+      "seed": 43,
+      "auroc": 0.9999838563212592,
+      "ap": 0.999460522176785,
+      "source": "results\\verified_ablation_v3_seed43\\SMAP_no_prototype_seed43.json"
+    },
+    {
+      "dataset": "SMAP",
+      "method": "fixed_fusion",
+      "seed": 43,
+      "auroc": 0.9983372010896983,
+      "ap": 0.9620607689119569,
+      "source": "results\\verified_ablation_v3_seed43\\SMAP_fixed_fusion_seed43.json"
+    },
+    {
+      "dataset": "MSL",
+      "method": "no_prototype",
+      "seed": 43,
+      "auroc": 0.6481272838910052,
+      "ap": 0.025172486494351703,
+      "source": "results\\verified_ablation_v3_seed43\\MSL_no_prototype_seed43.json"
+    },
+    {
+      "dataset": "MSL",
+      "method": "fixed_fusion",
+      "seed": 43,
+      "auroc": 0.6931344671566786,
+      "ap": 0.028748225428198017,
+      "source": "results\\verified_ablation_v3_seed43\\MSL_fixed_fusion_seed43.json"
+    },
+    {
+      "dataset": "SMAP",
+      "method": "no_prototype",
+      "seed": 44,
+      "auroc": 0.9941075572596105,
+      "ap": 0.8387320342927678,
+      "source": "results\\verified_ablation_v3_seed44\\SMAP_no_prototype_seed44.json"
+    },
+    {
+      "dataset": "SMAP",
+      "method": "fixed_fusion",
+      "seed": 44,
+      "auroc": 0.9965856119463223,
+      "ap": 0.9054540700474433,
+      "source": "results\\verified_ablation_v3_seed44\\SMAP_fixed_fusion_seed44.json"
+    },
+    {
+      "dataset": "MSL",
+      "method": "no_prototype",
+      "seed": 44,
+      "auroc": 0.6283300844704354,
+      "ap": 0.024079844534749324,
+      "source": "results\\verified_ablation_v3_seed44\\MSL_no_prototype_seed44.json"
+    },
+    {
+      "dataset": "MSL",
+      "method": "fixed_fusion",
+      "seed": 44,
+      "auroc": 0.6654684621850242,
+      "ap": 0.02621552081994495,
+      "source": "results\\verified_ablation_v3_seed44\\MSL_fixed_fusion_seed44.json"
+    }
+  ],
+  "summary": [
+    {
+      "dataset": "SMAP",
+      "method": "no_prototype",
+      "n_seeds": 3,
+      "auroc_mean": 0.9980304711936232,
+      "auroc_std": 0.003397352712752111,
+      "ap_mean": 0.9460641854898508,
+      "ap_std": 0.0929527609569806
+    },
+    {
+      "dataset": "SMAP",
+      "method": "fixed_fusion",
+      "n_seeds": 3,
+      "auroc_mean": 0.9982497561631858,
+      "auroc_std": 0.0016221903775274144,
+      "ap_mean": 0.9539740238180531,
+      "ap_std": 0.04502458064218904
+    },
+    {
+      "dataset": "MSL",
+      "method": "no_prototype",
+      "n_seeds": 3,
+      "auroc_mean": 0.6317061199833881,
+      "auroc_std": 0.01502044630992735,
+      "ap_mean": 0.02429738943451934,
+      "ap_std": 0.0007891436785357456
+    },
+    {
+      "dataset": "MSL",
+      "method": "fixed_fusion",
+      "n_seeds": 3,
+      "auroc_mean": 0.66408148585304,
+      "auroc_std": 0.029770710831566915,
+      "ap_mean": 0.02643955362916742,
+      "ap_std": 0.0022052070076384574
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "dataset_id": 10,
+  "variant": "reconstruction_only",
+  "seed": 42,
+  "auroc": 0.6354217037395229,
+  "ap": 0.014948601795712717,
+  "top_1_strict": 0,
+  "config": {
+    "model_params": {
+      "window_size": 64,
+      "hidden_dim": 48,
+      "freq_components": 16,
+      "temperature": 0.1,
+      "lambda1": 0.1,
+      "lambda2": 0.01,
+      "num_heads": 4,
+      "num_layers": 1,
+      "use_fixed_weights": true,
+      "temporal_prototypes": true,
+      "prototype_scales": [
+        1
+      ],
+      "disable_prototype": true,
+      "disable_uncertainty_loss": true,
+      "score_calibration": {
+        "recon": {
+          "median": 0.423359677195549,
+          "scale": 0.3717915713787079
+        },
+        "proto": {
+          "median": 0.0,
+          "scale": 1e-06
+        }
+      }
+    },
+    "train_params": {
+      "epochs": 3,
+      "batch_size": 128,
+      "learning_rate": 0.0005,
+      "patience": 15,
+      "weight_decay": 1e-05,
+      "max_grad_norm": 0.5
+    },
+    "detect_params": {
+      "stride": 1,
+      "batch_size": 256
+    },
+    "data_params": {
+      "ucr_path": "data",
+      "dataset_ids": [
+        10
+      ],
+      "clip_range": 5.0
+    }
+  },
+  "scaler": {
+    "mean": 14.467815399169922,
+    "std": 5.485456943511963,
+    "n_features": 1
+  },
+  "train_losses": [
+    0.7217142456962217,
+    0.40360482661954816,
+    0.3029101231405812
+  ],
+  "data_hashes": {
+    "train_sha256": "6b1163c9d0b3cf9127ff3774a4534d3d18d7ea2d06974bce275a0ec8280bd843",
+    "test_sha256": "c77eba0ff38615599407198fbbf9d32c0e5e8503ebdcc1f3473fe7102e99f9e8",
+    "test_label_sha256": "8720f59b65e22c3f414522727ba2683c32fe16fdce19052351f895a87d48d5bf"
+  },
+  "protocol": {
+    "stage": "developmental_pipeline_check",
+    "ids": [
+      4,
+      5,
+      10
+    ],
+    "epochs": 3,
+    "seed": 42,
+    "window": 64,
+    "pool": "max",
+    "assignment": "full",
+    "fusion": "train_median_iqr_equal",
+    "initialization": "shared_parameters_identical",
+    "limitation": "developmental three-epoch experiment"
+  }
+}

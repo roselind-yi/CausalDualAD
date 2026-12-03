@@ -1,0 +1,13 @@
+{
+  "stage": "developmental_pipeline_check",
+  "ids": [
+    4
+  ],
+  "epochs": 3,
+  "seed": 42,
+  "window": 64,
+  "pool": "max",
+  "assignment": "full",
+  "fusion": "fixed_equal_raw_scores",
+  "limitation": "train-distribution score calibration pending"
+}

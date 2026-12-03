@@ -1,0 +1,24 @@
+{
+  "datasets": [
+    "MSL",
+    "PSM"
+  ],
+  "split": [
+    0.7,
+    0.85,
+    1.0
+  ],
+  "test": "full",
+  "seed": 42,
+  "epochs": 15,
+  "patience": 5,
+  "window": 64,
+  "hidden": 48,
+  "max_train_windows": 6000,
+  "max_validation_windows": 2000,
+  "imputation": "fit channel median",
+  "normalization": "fit mean/std; clip [-5,5]",
+  "score": "raw reconstruction; max pool; full assignment",
+  "threshold": "calibration quantile .99; strict greater-than",
+  "scope": "local converted data; provenance and entity boundaries unverified"
+}

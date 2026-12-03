@@ -1,0 +1,98 @@
+{
+  "dataset_id": 40,
+  "variant": "reconstruction_only",
+  "seed": 42,
+  "role": "failure",
+  "protocol": "developmental_pipeline_check; threshold re-derived from train-score 99th percentile",
+  "threshold": 14.412110675871373,
+  "threshold_rule": "train score quantile 0.99; alert iff score > threshold",
+  "test_points": 24066,
+  "anomaly_points": 130,
+  "anomaly_ratio": 0.005401811684534198,
+  "predicted_points": 155,
+  "confusion": {
+    "tp": 0,
+    "fp": 155,
+    "fn": 130,
+    "tn": 23781
+  },
+  "metrics_at_calibrated_threshold": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "auroc": 0.0013561805841217612,
+    "ap": 0.002727689706280564
+  },
+  "regions_half_open": {
+    "alerts": [
+      [
+        5638,
+        5644
+      ],
+      [
+        7051,
+        7097
+      ],
+      [
+        9595,
+        9598
+      ],
+      [
+        15005,
+        15043
+      ],
+      [
+        21327,
+        21389
+      ]
+    ],
+    "false_positives": [
+      [
+        5638,
+        5644
+      ],
+      [
+        7051,
+        7097
+      ],
+      [
+        9595,
+        9598
+      ],
+      [
+        15005,
+        15043
+      ],
+      [
+        21327,
+        21389
+      ]
+    ],
+    "false_negatives": [
+      [
+        11390,
+        11520
+      ]
+    ]
+  },
+  "data_hashes": {
+    "train_sha256": "7e7583759ab65b45d08de4ccebfb64e59b43648b3cd830f97699c28525f365c6",
+    "test_sha256": "39bcfdc8160cd86910ad8d74ab3e74bac34fd297b1d060efc67e886b213882aa",
+    "test_label_sha256": "d85005195d0babb85cbad496c07719bae549e55c837d8fca3bf647be721b7333"
+  },
+  "replay": {
+    "status": "passed",
+    "max_abs_score_error": 3.725290298461914e-08
+  },
+  "artifacts": {
+    "run_dir": "results\\ucr_decision_v3\\UCR_40_reconstruction_only_seed42",
+    "model": "results\\ucr_decision_v3\\UCR_40_reconstruction_only_seed42\\model.pth",
+    "scores": "results\\ucr_decision_v3\\UCR_40_reconstruction_only_seed42\\scores.npy",
+    "labels": "results\\ucr_decision_v3\\UCR_40_reconstruction_only_seed42\\labels.npy"
+  },
+  "preprocessing": {
+    "mean": 0.22459961473941803,
+    "std": 0.02351057529449463,
+    "n_features": 1
+  }
+}

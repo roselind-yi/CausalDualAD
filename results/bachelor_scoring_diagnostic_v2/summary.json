@@ -1,0 +1,61 @@
+{
+  "purpose": "scoring sensitivity only; no test-based deployment rule selection",
+  "rows": [
+    {
+      "dataset": "MSL",
+      "mode": "pointwise",
+      "threshold": 0.12890153189306203,
+      "precision": 0.3326460481099656,
+      "recall": 0.06232294617563739,
+      "f1": 0.10497776813794599,
+      "auroc": 0.582243311867813,
+      "ap": 0.13888762744365604,
+      "false_positives": 971,
+      "false_negatives": 7282,
+      "max_full_replay_error": 0.0,
+      "calibration_replay_error": 0.0
+    },
+    {
+      "dataset": "MSL",
+      "mode": "max_full",
+      "threshold": 2.990074248082247,
+      "precision": 0.21628580624396523,
+      "recall": 0.0865310327066701,
+      "f1": 0.12360893957509426,
+      "auroc": 0.4734943260963664,
+      "ap": 0.11815514465409803,
+      "false_positives": 2435,
+      "false_negatives": 7094,
+      "max_full_replay_error": 0.0,
+      "calibration_replay_error": 0.0
+    },
+    {
+      "dataset": "PSM",
+      "mode": "pointwise",
+      "threshold": 0.9286714377626772,
+      "precision": 0.4925133475171611,
+      "recall": 0.5032197202739839,
+      "f1": 0.49780897508723526,
+      "auroc": 0.7495224432653735,
+      "ap": 0.4260408113742812,
+      "false_positives": 12642,
+      "false_negatives": 12112,
+      "max_full_replay_error": 0.0,
+      "calibration_replay_error": 0.0
+    },
+    {
+      "dataset": "PSM",
+      "mode": "max_full",
+      "threshold": 1.58260449975729,
+      "precision": 0.43947820811002125,
+      "recall": 0.3565071161970387,
+      "f1": 0.39366833488077174,
+      "auroc": 0.6929892599638786,
+      "ap": 0.402405867977327,
+      "false_positives": 11086,
+      "false_negatives": 15689,
+      "max_full_replay_error": 0.0,
+      "calibration_replay_error": 0.0
+    }
+  ]
+}

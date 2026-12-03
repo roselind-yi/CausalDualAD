@@ -1,0 +1,152 @@
+[
+  {
+    "dataset": "SMAP",
+    "files": {
+      "train": {
+        "path": "data\\SMAP\\SMAP_train.npy",
+        "sha256": "1c823bed59f32d45a2e6323ac79bf7755c80c2ff68a2d3d7322e4dee40a11010",
+        "shape": [
+          135183,
+          25
+        ],
+        "dtype": "float64",
+        "nonfinite": 0
+      },
+      "test": {
+        "path": "data\\SMAP\\SMAP_test.npy",
+        "sha256": "458c3b354b6a602b711241c29fb50518dddb0c1c9248d7d2e1691a9c218d4ac0",
+        "shape": [
+          427617,
+          25
+        ],
+        "dtype": "float64",
+        "nonfinite": 0
+      },
+      "label": {
+        "path": "data\\SMAP\\SMAP_test_label.npy",
+        "sha256": "55f94fcccc3ae35216cfd6ac5e0e2016ad9d08d5ff0aca9f09916c6501380e0f",
+        "shape": [
+          427617
+        ],
+        "dtype": "bool",
+        "nonfinite": 0
+      }
+    },
+    "errors": [],
+    "anomaly_count": 54696,
+    "anomaly_ratio": 0.12790885301566587,
+    "constant_train_channels": [
+      16
+    ],
+    "status": "structure_pass",
+    "provenance": "not independently verified",
+    "sequence_boundaries": "not provided; do not claim per-entity benchmark or cross-boundary-safe windows"
+  },
+  {
+    "dataset": "MSL",
+    "files": {
+      "train": {
+        "path": "data\\MSL\\MSL_train.npy",
+        "sha256": "d767ecfc8ea344f7a6e78f815a84dc7923f600df1beb14359f3e73202148b058",
+        "shape": [
+          58317,
+          55
+        ],
+        "dtype": "float64",
+        "nonfinite": 0
+      },
+      "test": {
+        "path": "data\\MSL\\MSL_test.npy",
+        "sha256": "8b479ebeeabb63ff636e8adeb095a7bcc46a0cdc7befa189b45b05b1e90c9425",
+        "shape": [
+          73729,
+          55
+        ],
+        "dtype": "float64",
+        "nonfinite": 0
+      },
+      "label": {
+        "path": "data\\MSL\\MSL_test_label.npy",
+        "sha256": "23e120c30a645000f093ff5311de177601b8220ba3ca4281c6376883444f7b97",
+        "shape": [
+          73729
+        ],
+        "dtype": "bool",
+        "nonfinite": 0
+      }
+    },
+    "errors": [],
+    "anomaly_count": 7766,
+    "anomaly_ratio": 0.1053316876669967,
+    "constant_train_channels": [
+      1,
+      4,
+      8,
+      10,
+      18,
+      21,
+      22,
+      24,
+      25,
+      26,
+      30,
+      32,
+      34,
+      36,
+      37,
+      38,
+      40,
+      42,
+      44,
+      50,
+      51,
+      52
+    ],
+    "status": "structure_pass",
+    "provenance": "not independently verified",
+    "sequence_boundaries": "not provided; do not claim per-entity benchmark or cross-boundary-safe windows"
+  },
+  {
+    "dataset": "SMD",
+    "files": {
+      "train": {
+        "path": "data\\SMD\\SMD_train.npy",
+        "sha256": "ef3a4a4e9c87c939c23e0cdf1190c18a1d41ef1aadb5d6c5ae909514332ef791",
+        "shape": [
+          708405,
+          38
+        ],
+        "dtype": "float32",
+        "nonfinite": 0
+      },
+      "test": {
+        "path": "data\\SMD\\SMD_test.npy",
+        "sha256": "64520f6b9351d609bb395e947a3c98f6c513f608c794c571f9a0176d98cdb671",
+        "shape": [
+          708420,
+          38
+        ],
+        "dtype": "float32",
+        "nonfinite": 0
+      },
+      "label": {
+        "path": "data\\SMD\\SMD_test_label.npy",
+        "sha256": "400a29e062ca8c8f8d7e4801c68c35801f3a2180d5d70fe118d6525a33dd3ed2",
+        "shape": [
+          708420
+        ],
+        "dtype": "float32",
+        "nonfinite": 0
+      }
+    },
+    "errors": [],
+    "anomaly_count": 29444,
+    "anomaly_ratio": 0.041562914655148074,
+    "constant_train_channels": [
+      7
+    ],
+    "status": "structure_pass",
+    "provenance": "not independently verified",
+    "sequence_boundaries": "not provided; do not claim per-entity benchmark or cross-boundary-safe windows"
+  }
+]

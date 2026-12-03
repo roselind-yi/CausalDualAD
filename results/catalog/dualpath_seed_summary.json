@@ -1,0 +1,184 @@
+{
+  "rows": [
+    {
+      "dataset": "MSL",
+      "intervention": "clean",
+      "strength": 0.0,
+      "n_seeds": 3,
+      "auroc_mean": 0.6615360464815907,
+      "auroc_std": 0.03380969536038147,
+      "ap_mean": 0.02623907054937835,
+      "ap_std": 0.0024148154245764515
+    },
+    {
+      "dataset": "MSL",
+      "intervention": "gaussian_noise",
+      "strength": 0.0,
+      "n_seeds": 3,
+      "auroc_mean": 0.6615360464815907,
+      "auroc_std": 0.03380969536038147,
+      "ap_mean": 0.02623907054937835,
+      "ap_std": 0.0024148154245764515
+    },
+    {
+      "dataset": "MSL",
+      "intervention": "gaussian_noise",
+      "strength": 0.2,
+      "n_seeds": 3,
+      "auroc_mean": 0.7023644171023321,
+      "auroc_std": 0.1296778444213011,
+      "ap_mean": 0.03843300480514675,
+      "ap_std": 0.02111415222135988
+    },
+    {
+      "dataset": "MSL",
+      "intervention": "gaussian_noise",
+      "strength": 0.4,
+      "n_seeds": 3,
+      "auroc_mean": 0.7405857491162497,
+      "auroc_std": 0.1969737443761608,
+      "ap_mean": 0.09889222791584636,
+      "ap_std": 0.12842521165968493
+    },
+    {
+      "dataset": "MSL",
+      "intervention": "gaussian_noise",
+      "strength": 0.6,
+      "n_seeds": 3,
+      "auroc_mean": 0.743627956514914,
+      "auroc_std": 0.2017485920894797,
+      "ap_mean": 0.13246997564795202,
+      "ap_std": 0.18640652148479794
+    },
+    {
+      "dataset": "MSL",
+      "intervention": "offset",
+      "strength": 0.0,
+      "n_seeds": 3,
+      "auroc_mean": 0.6615360464815907,
+      "auroc_std": 0.03380969536038147,
+      "ap_mean": 0.02623907054937835,
+      "ap_std": 0.0024148154245764515
+    },
+    {
+      "dataset": "MSL",
+      "intervention": "offset",
+      "strength": 0.2,
+      "n_seeds": 3,
+      "auroc_mean": 0.6527432523998863,
+      "auroc_std": 0.03852444541259691,
+      "ap_mean": 0.026302679049765753,
+      "ap_std": 0.003135847758931713
+    },
+    {
+      "dataset": "MSL",
+      "intervention": "offset",
+      "strength": 0.4,
+      "n_seeds": 3,
+      "auroc_mean": 0.6612399727373707,
+      "auroc_std": 0.059992674238749225,
+      "ap_mean": 0.030983591788969683,
+      "ap_std": 0.010332872485440564
+    },
+    {
+      "dataset": "MSL",
+      "intervention": "offset",
+      "strength": 0.6,
+      "n_seeds": 3,
+      "auroc_mean": 0.690310837689989,
+      "auroc_std": 0.06810568792840214,
+      "ap_mean": 0.036668780858256124,
+      "ap_std": 0.015152694712531401
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "clean",
+      "strength": 0.0,
+      "n_seeds": 3,
+      "auroc_mean": 0.9989990919180709,
+      "auroc_std": 0.0009545525988601933,
+      "ap_mean": 0.9755191342812699,
+      "ap_std": 0.021321979999260252
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "gaussian_noise",
+      "strength": 0.0,
+      "n_seeds": 3,
+      "auroc_mean": 0.9989990919180709,
+      "auroc_std": 0.0009545525988601933,
+      "ap_mean": 0.9755191342812699,
+      "ap_std": 0.021321979999260252
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "gaussian_noise",
+      "strength": 0.2,
+      "n_seeds": 3,
+      "auroc_mean": 0.993531766051189,
+      "auroc_std": 0.0069234132843271476,
+      "ap_mean": 0.7819312765806478,
+      "ap_std": 0.24325206066975405
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "gaussian_noise",
+      "strength": 0.4,
+      "n_seeds": 3,
+      "auroc_mean": 0.9086900077355127,
+      "auroc_std": 0.09053799475346319,
+      "ap_mean": 0.25442337115827396,
+      "ap_std": 0.2477586786355848
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "gaussian_noise",
+      "strength": 0.6,
+      "n_seeds": 3,
+      "auroc_mean": 0.7520317492348569,
+      "auroc_std": 0.1555348806157111,
+      "ap_mean": 0.0705964629787681,
+      "ap_std": 0.04698947290854876
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "offset",
+      "strength": 0.0,
+      "n_seeds": 3,
+      "auroc_mean": 0.9989990919180709,
+      "auroc_std": 0.0009545525988601933,
+      "ap_mean": 0.9755191342812699,
+      "ap_std": 0.021321979999260252
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "offset",
+      "strength": 0.2,
+      "n_seeds": 3,
+      "auroc_mean": 0.998434063162143,
+      "auroc_std": 0.0007481489163927481,
+      "ap_mean": 0.9632387189988639,
+      "ap_std": 0.018882150604362498
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "offset",
+      "strength": 0.4,
+      "n_seeds": 3,
+      "auroc_mean": 0.9701906972051256,
+      "auroc_std": 0.02627680285726623,
+      "ap_mean": 0.666709704506664,
+      "ap_std": 0.1531114029025144
+    },
+    {
+      "dataset": "SMAP",
+      "intervention": "offset",
+      "strength": 0.6,
+      "n_seeds": 3,
+      "auroc_mean": 0.7602152490498773,
+      "auroc_std": 0.20566869241983507,
+      "ap_mean": 0.2545486542404311,
+      "ap_std": 0.3771006573607858
+    }
+  ]
+}

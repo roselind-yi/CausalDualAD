@@ -1,0 +1,14 @@
+{
+  "scope": "Clean checkpoint replay only; does not validate training provenance or full-environment reproducibility",
+  "results": [
+    {
+      "result_file": "results\\reproduced_dualpath_seed42\\SMAP_baseline_seed42.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.7194619178771973e-07,
+      "auroc": 0.9999475330440925,
+      "ap": 0.9982932833677531
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "scope": "Clean checkpoint replay only; does not validate training provenance or full-environment reproducibility",
+  "results": [
+    {
+      "result_file": "results\\verified_ablation_v3_seed42\\SMAP_no_prototype_seed42.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.7247837586230617e-07,
+      "auroc": 1.0,
+      "ap": 1.0
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed42\\SMAP_fixed_fusion_seed42.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.9998264554535364,
+      "ap": 0.9944072324947594
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed42\\MSL_no_prototype_seed42.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.682209014892578e-07,
+      "auroc": 0.6186609915887238,
+      "ap": 0.02363983727445699
+    },
+    {
+      "result_file": "results\\verified_ablation_v3_seed42\\MSL_fixed_fusion_seed42.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.384185791015625e-07,
+      "auroc": 0.6336415282174175,
+      "ap": 0.024354914639359296
+    }
+  ]
+}

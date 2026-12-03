@@ -1,0 +1,41 @@
+{
+  "scope": "Fixed demo cases; threshold calibrated from training scores; test labels used only for evaluation/region annotation.",
+  "cases": [
+    {
+      "dataset_id": 99,
+      "role": "success",
+      "variant": "reconstruction_only",
+      "summary": "UCR_99_reconstruction_only_summary.json"
+    },
+    {
+      "dataset_id": 99,
+      "role": "success",
+      "variant": "single_scale_24",
+      "summary": "UCR_99_single_scale_24_summary.json"
+    },
+    {
+      "dataset_id": 130,
+      "role": "boundary",
+      "variant": "reconstruction_only",
+      "summary": "UCR_130_reconstruction_only_summary.json"
+    },
+    {
+      "dataset_id": 130,
+      "role": "boundary",
+      "variant": "single_scale_24",
+      "summary": "UCR_130_single_scale_24_summary.json"
+    },
+    {
+      "dataset_id": 40,
+      "role": "failure",
+      "variant": "reconstruction_only",
+      "summary": "UCR_40_reconstruction_only_summary.json"
+    },
+    {
+      "dataset_id": 40,
+      "role": "failure",
+      "variant": "single_scale_24",
+      "summary": "UCR_40_single_scale_24_summary.json"
+    }
+  ]
+}

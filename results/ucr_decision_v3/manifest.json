@@ -1,0 +1,27 @@
+{
+  "stage": "developmental_pipeline_check",
+  "ids": [
+    53,
+    30,
+    36,
+    99,
+    115,
+    175,
+    112,
+    49,
+    130,
+    16,
+    40,
+    208
+  ],
+  "epochs": 10,
+  "seed": 42,
+  "window": 64,
+  "pool": "max",
+  "assignment": "full",
+  "fusion": "train_median_iqr_equal",
+  "initialization": "shared_parameters_identical",
+  "capacity_control": false,
+  "decision_suite": true,
+  "limitation": "developmental experiment; not a final benchmark"
+}

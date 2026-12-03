@@ -1,0 +1,91 @@
+{
+  "dataset_id": 4,
+  "variant": "multi_scale",
+  "seed": 42,
+  "auroc": 0.4357734939759036,
+  "ap": 0.24090841817580935,
+  "top_1_strict": 1,
+  "config": {
+    "model_params": {
+      "window_size": 64,
+      "hidden_dim": 48,
+      "freq_components": 16,
+      "temperature": 0.1,
+      "lambda1": 0.1,
+      "lambda2": 0.01,
+      "num_heads": 4,
+      "num_layers": 1,
+      "use_fixed_weights": true,
+      "temporal_prototypes": true,
+      "prototype_scales": [
+        1,
+        2,
+        4
+      ],
+      "disable_prototype": false,
+      "disable_uncertainty_loss": true,
+      "prototypes_per_scale": 8,
+      "score_calibration": {
+        "recon": {
+          "median": 0.2756633460521698,
+          "scale": 0.39741936326026917
+        },
+        "proto": {
+          "median": 0.049041783437132835,
+          "scale": 0.033586195670068264
+        }
+      }
+    },
+    "train_params": {
+      "epochs": 3,
+      "batch_size": 128,
+      "learning_rate": 0.0005,
+      "patience": 15,
+      "weight_decay": 1e-05,
+      "max_grad_norm": 0.5
+    },
+    "detect_params": {
+      "stride": 1,
+      "batch_size": 256
+    },
+    "data_params": {
+      "ucr_path": "data",
+      "dataset_ids": [
+        4
+      ],
+      "clip_range": 5.0
+    }
+  },
+  "scaler": {
+    "mean": 1415.551025390625,
+    "std": 9187.451171875,
+    "n_features": 1
+  },
+  "train_losses": [
+    0.8526386171579361,
+    0.5768512532114982,
+    0.35511150434613226
+  ],
+  "data_hashes": {
+    "train_sha256": "b7f6706cba61f3c94a116e64ff80bf48ebab1cda257dc85d91235dcca5fdaa3b",
+    "test_sha256": "975378ac0e4b7d774755ef92d767bfe151ced4ca7edd7e749cff2e97a21a61f1",
+    "test_label_sha256": "daa64da28d14c8250655ea9661ae5070cdee3b71becc337d625c8118c8f77634"
+  },
+  "protocol": {
+    "stage": "developmental_pipeline_check",
+    "ids": [
+      4,
+      5,
+      10
+    ],
+    "epochs": 3,
+    "seed": 42,
+    "window": 64,
+    "pool": "max",
+    "assignment": "full",
+    "fusion": "train_median_iqr_equal",
+    "initialization": "shared_parameters_identical",
+    "capacity_control": true,
+    "limitation": "developmental experiment; not a final benchmark"
+  }
+}

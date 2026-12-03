@@ -1,0 +1,92 @@
+{
+  "rows": [
+    {
+      "dataset": "PSM",
+      "method": "reconstruction",
+      "precision": 0.4925133475171611,
+      "recall": 0.5032197202739839,
+      "f1": 0.49780897508723526,
+      "auroc": 0.7495224439116948,
+      "ap": 0.42604081390298687,
+      "threshold": 7.188634333312507,
+      "false_positives": 12642,
+      "false_negatives": 12112
+    },
+    {
+      "dataset": "PSM",
+      "method": "single8",
+      "precision": 0.47532510153013086,
+      "recall": 0.47524711865797137,
+      "f1": 0.4752861068952787,
+      "auroc": 0.7111925811940716,
+      "ap": 0.40629587930220806,
+      "threshold": 15.573601657748176,
+      "false_positives": 12790,
+      "false_negatives": 12794
+    },
+    {
+      "dataset": "PSM",
+      "method": "single24",
+      "precision": 0.47731058297785905,
+      "recall": 0.4818916369303966,
+      "f1": 0.47959017062617354,
+      "auroc": 0.723465165800202,
+      "ap": 0.40228803047506023,
+      "threshold": 15.623020954132013,
+      "false_positives": 12866,
+      "false_negatives": 12632
+    },
+    {
+      "dataset": "PSM",
+      "method": "multi24",
+      "precision": 0.471471597088597,
+      "recall": 0.462286206472253,
+      "f1": 0.4668337233623957,
+      "auroc": 0.7535237245713478,
+      "ap": 0.41987843971263333,
+      "threshold": 23.84287598848342,
+      "false_positives": 12635,
+      "false_negatives": 13110
+    }
+  ],
+  "reconstruction_affine_replay_error": 6.701148684840064e-07,
+  "asset_reload_verified": true,
+  "protocol": {
+    "datasets": [
+      "MSL",
+      "PSM"
+    ],
+    "checkpoint": "bachelor_reconstruction_v2",
+    "fit_windows": 256,
+    "fit_positions": "uniform complete windows across fit split",
+    "center_samples_per_channel": 4096,
+    "centers": "KMeans quantile initialization; n_init=1; max_iter=50",
+    "methods": {
+      "single8": {
+        "scales": [
+          1
+        ],
+        "capacity_per_scale": 8
+      },
+      "single24": {
+        "scales": [
+          1
+        ],
+        "capacity_per_scale": 24
+      },
+      "multi24": {
+        "scales": [
+          1,
+          2,
+          4
+        ],
+        "capacity_per_scale": 8
+      }
+    },
+    "scale_weights": "equal fixed",
+    "fusion": "fit-window median/IQR normalized; equal .5/.5",
+    "scoring": "pointwise overlap mean; stride1; window64",
+    "threshold": "own calibration quantile .99; strict greater-than",
+    "scope": "developmental; these datasets were previously inspected; no novelty claim"
+  }
+}

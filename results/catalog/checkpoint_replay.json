@@ -1,0 +1,41 @@
+{
+  "scope": "Clean checkpoint replay only; does not validate training provenance or full-environment reproducibility",
+  "results": [
+    {
+      "result_file": "results\\formal_dualpath_seed43\\SMAP_baseline_seed43.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.682209014892578e-07,
+      "auroc": 0.9980385430329937,
+      "ap": 0.9560307986554047
+    },
+    {
+      "result_file": "results\\formal_dualpath_seed43\\MSL_baseline_seed43.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 3.5762786865234375e-07,
+      "auroc": 0.6947380343485284,
+      "ap": 0.028760002938302054
+    },
+    {
+      "result_file": "results\\formal_dualpath_seed44\\SMAP_baseline_seed44.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.60770320892334e-07,
+      "auroc": 0.9990111996771265,
+      "ap": 0.972233320820652
+    },
+    {
+      "result_file": "results\\formal_dualpath_seed44\\MSL_baseline_seed44.json",
+      "status": "passed",
+      "n_points": 3000,
+      "clean_score_files_checked": 2,
+      "max_abs_score_error": 2.60770320892334e-07,
+      "auroc": 0.662720341458471,
+      "ap": 0.02601059682224799
+    }
+  ]
+}

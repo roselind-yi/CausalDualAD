@@ -1,0 +1,73 @@
+{
+  "status": "passed",
+  "environment": {
+    "python": "3.10.19",
+    "torch": "2.14.1+cpu",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.7.2",
+    "streamlit": "1.65.0"
+  },
+  "checks": [
+    {
+      "name": "data:data/SMAP/SMAP_train.npy",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\data\\SMAP\\SMAP_train.npy"
+    },
+    {
+      "name": "data:data/SMAP/SMAP_test.npy",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\data\\SMAP\\SMAP_test.npy"
+    },
+    {
+      "name": "data:data/SMAP/SMAP_test_label.npy",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\data\\SMAP\\SMAP_test_label.npy"
+    },
+    {
+      "name": "data:data/MSL/MSL_train.npy",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\data\\MSL\\MSL_train.npy"
+    },
+    {
+      "name": "data:data/MSL/MSL_test.npy",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\data\\MSL\\MSL_test.npy"
+    },
+    {
+      "name": "data:data/MSL/MSL_test_label.npy",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\data\\MSL\\MSL_test_label.npy"
+    },
+    {
+      "name": "export:results/catalog/formal_comparison.csv",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\results\\catalog\\formal_comparison.csv (8 rows)"
+    },
+    {
+      "name": "export:results/catalog/dualpath_seed_summary.csv",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\results\\catalog\\dualpath_seed_summary.csv (18 rows)"
+    },
+    {
+      "name": "export:results/catalog/ablation_seed_summary.csv",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\results\\catalog\\ablation_seed_summary.csv (4 rows)"
+    },
+    {
+      "name": "export:results/supplementary_segments_v1/segment_metrics.csv",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\results\\supplementary_segments_v1\\segment_metrics.csv (24 rows)"
+    },
+    {
+      "name": "checkpoint_replay",
+      "status": "passed",
+      "detail": "D:\\learn\\CausalDualAD\\results\\catalog\\clean_env_checkpoint_replay.json"
+    },
+    {
+      "name": "discoverable_results",
+      "status": "passed",
+      "detail": "41 result records"
+    }
+  ]
+}

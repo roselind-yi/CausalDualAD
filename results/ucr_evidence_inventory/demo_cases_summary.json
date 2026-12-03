@@ -1,0 +1,41 @@
+{
+  "protocol": "ucr_decision_v3",
+  "cases": [
+    {
+      "dataset_id": 99,
+      "role": "success",
+      "reason": "代表性较好案例",
+      "preferred_variant": "single_scale_24",
+      "test_length": 6154,
+      "anomaly_count": 155,
+      "anomaly_ratio": 0.0251868703,
+      "auroc": 0.9299872559,
+      "ap": 0.8457292683,
+      "artifact_pattern": "results/ucr_decision_v3/UCR_99_{variant}_seed42"
+    },
+    {
+      "dataset_id": 130,
+      "role": "boundary",
+      "reason": "排序指标尚可但AP较低，适合解释类别不平衡",
+      "preferred_variant": "single_scale_24",
+      "test_length": 8000,
+      "anomaly_count": 118,
+      "anomaly_ratio": 0.01475,
+      "auroc": 0.7746044409,
+      "ap": 0.0397531276,
+      "artifact_pattern": "results/ucr_decision_v3/UCR_130_{variant}_seed42"
+    },
+    {
+      "dataset_id": 40,
+      "role": "failure",
+      "reason": "AUROC接近0，保留为失败和局限性案例",
+      "preferred_variant": "single_scale_24",
+      "test_length": 24066,
+      "anomaly_count": 130,
+      "anomaly_ratio": 0.0054018117,
+      "auroc": 0.0051775889,
+      "ap": 0.0027378460,
+      "artifact_pattern": "results/ucr_decision_v3/UCR_40_{variant}_seed42"
+    }
+  ]
+}

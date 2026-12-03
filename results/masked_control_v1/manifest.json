@@ -1,0 +1,27 @@
+{
+  "datasets": [
+    "MSL",
+    "PSM"
+  ],
+  "methods": [
+    "visible_center",
+    "hidden_center"
+  ],
+  "seed": 42,
+  "epochs": 15,
+  "patience": 5,
+  "train_windows": 6000,
+  "validation_windows": 2000,
+  "window": 64,
+  "target": [
+    28,
+    36
+  ],
+  "loss": "target block MSE only for BOTH methods",
+  "masking": "hidden: all channels of target zeroed BEFORE FFT and encoder; visible: unchanged",
+  "score": "target-block max-channel absolute error; stride8 plus final block; overlap mean",
+  "boundary": "28 zero-context points each side; target always original data",
+  "preprocessing": "reuse v2 fit-only imputation and scaling; clip +/-5",
+  "threshold": "each method calibration quantile .99; strict greater-than",
+  "scope": "offline development comparison; no new-method or generalization claim"
+}
